@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do Nutrients in FDA Labels Actually Help Us Make Healthy Decisions.</title>
+  <meta name="description" content="Project dashboard: do the nutrients on FDA labels help us make healthy decisions?">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2545'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%230e7c86'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Title band -->
+  <header class="masthead">
+    <div class="wrap">
+      <h1>Do Nutrients in FDA Labels Actually Help Us Make Healthy Decisions.</h1>
+    </div>
+  </header>
+
+  <!-- Reserved space between the title and the tabs. Put extra content here later;
+       the section stays hidden while it is empty. -->
+  <section id="header-extra" class="wrap" aria-label="Additional information"></section>
+
+  <!-- Tabs -->
+  <nav class="tabs" aria-label="Dashboard sections">
+    <div class="wrap">
+      <div class="tablist" role="tablist">
+        <button class="tab" role="tab" id="tab-overview" aria-controls="panel-overview" data-tab="overview">Project Overview</button>
+        <button class="tab" role="tab" id="tab-eda" aria-controls="panel-eda" data-tab="eda">Data Engineering and EDA</button>
+        <button class="tab" role="tab" id="tab-modeling" aria-controls="panel-modeling" data-tab="modeling">Modeling</button>
+        <button class="tab" role="tab" id="tab-clustering" aria-controls="panel-clustering" data-tab="clustering">Clustering</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="wrap">
+
+    <!-- ============ TAB 1: PROJECT OVERVIEW ============ -->
+    <section class="panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="blocks">
+
+        <h2 class="section-heading">Project Overview</h2>
+
+        <article class="block goal">
+          <p class="eyebrow">Goal statement</p>
+          <p class="lead">Construct a nutrition label that is both highly informative about health and practical for consumers to understand and use.</p>
+        </article>
+
+        <article class="block question">
+          <p class="eyebrow">Research question</p>
+          <p class="statement">How well does a food label predict health? We represent each person's diet through a proposed label and use it to predict a health outcome. A label that predicts the outcome better than another is informatively dominant.</p>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">FDA label nutrients</p>
+            <span class="pill">13 nutrients + calories</span>
+          </div>
+          <ul class="chips" aria-label="FDA label nutrients">
+            <li>Total Fat</li><li>Saturated Fat</li><li>Cholesterol</li><li>Sodium</li>
+            <li>Carbohydrates</li><li>Fiber</li><li>Sugar</li><li>Added Sugars</li>
+            <li>Protein</li><li>Vitamin D</li><li>Calcium</li><li>Iron</li><li>Potassium</li>
+            <li class="plus">Calories</li>
+          </ul>
+        </article>
+
+        <div class="grid-2">
+          <article class="block">
+            <p class="eyebrow">Predictors</p>
+            <h3 class="block-title">Dietary recalls</h3>
+            <p>Two-day recalls of everything a person ate, averaged, then summarized through the nutrients of the label being tested.</p>
+          </article>
+
+          <article class="block">
+            <p class="eyebrow">Outcome</p>
+            <div class="outcomes">
+              <div class="outcome">
+                <span class="tag">Initial</span>
+                <strong>HbA1c</strong>
+              </div>
+              <span class="arrow" aria-hidden="true">
+                <svg viewBox="0 0 48 16" width="48" height="16"><path d="M1 8h42M36 2l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div class="outcome final">
+                <span class="tag">Final</span>
+                <strong>WtHR</strong>
+                <small>Waist-to-height ratio</small>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <h2 class="section-heading">Data Overview</h2>
+
+        <article class="block">
+          <p class="eyebrow">Data source</p>
+          <h3 class="block-title">National Health and Nutrition Examination Survey (NHANES)</h3>
+          <p>2017&ndash;2018 cohort. Diets were linked to FPED for food groups and to the Flavonoid Database for plant compounds.</p>
+        </article>
+
+        <article class="block">
+          <p class="eyebrow">Data summary</p>
+          <p class="block-sub">For each cohort, NHANES collects five types of data.</p>
+          <div class="cards-5">
+            <div class="mini"><span class="num">1</span><h4>Demographic</h4><p>Race, income, age and similar details.</p></div>
+            <div class="mini"><span class="num">2</span><h4>Dietary</h4><p>A two-day recall of all foods eaten, with 65 nutrients for each serving.</p></div>
+            <div class="mini"><span class="num">3</span><h4>Examination</h4><p>Physical examination by a doctor.</p></div>
+            <div class="mini"><span class="num">4</span><h4>Laboratory</h4><p>Blood tests and related lab work.</p></div>
+            <div class="mini"><span class="num">5</span><h4>Questionnaire</h4><p>Smoking, alcohol, consumer history and other background questions.</p></div>
+          </div>
+        </article>
+
+        <article class="block">
+          <p class="eyebrow">Criteria to retain participants</p>
+          <div class="cards-4">
+            <div class="mini"><h4>Plausible caloric intake</h4><p class="strong">Men 800&ndash;4,200 kcal<br>Women 500&ndash;3,500 kcal</p><p>Values outside these ranges are possible, but rarely reflect typical diets or are statistical anomalies.</p></div>
+            <div class="mini"><h4>Not pregnant</h4><p>Pregnancy changes dietary needs and habits, so pregnant women do not represent average adults.</p></div>
+            <div class="mini"><h4>Age 20 or older</h4><p>Children's dietary needs and habits differ from those of adults.</p></div>
+            <div class="mini"><h4>No diabetes or diabetes medication</h4><p>Applied for HbA1c, the original outcome, which would reflect medication more than metabolic health. The project later shifted to WtHR.</p></div>
+          </div>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">People removed at each step</p>
+            <span class="pill" id="funnel-pill"></span>
+          </div>
+          <div class="funnel" id="funnel" role="list"></div>
+        </article>
+
+        <article class="block explorer">
+          <div class="block-head">
+            <p class="eyebrow">Columns</p>
+            <span class="pill">305 columns in analytic_cohort.csv</span>
+          </div>
+          <p class="block-sub">Click a category to see its columns, then choose a column to see its distribution across the <span id="people-count">3,286</span> people in the final cohort.</p>
+          <div class="groups" id="groups" role="group" aria-label="Column categories"></div>
+          <div class="controls">
+            <div class="field">
+              <label for="sel-column" id="col-label">Column</label>
+              <select id="sel-column"></select>
+            </div>
+          </div>
+          <div class="column-card" id="column-card"></div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============ TABS 2-4: placeholders ============ -->
+    <section class="panel" id="panel-eda" role="tabpanel" aria-labelledby="tab-eda" hidden>
+      <div class="block placeholder"><h2>Data Engineering and EDA</h2><p>Coming soon.</p></div>
+    </section>
+    <section class="panel" id="panel-modeling" role="tabpanel" aria-labelledby="tab-modeling" hidden>
+      <div class="block placeholder"><h2>Modeling</h2><p>Coming soon.</p></div>
+    </section>
+    <section class="panel" id="panel-clustering" role="tabpanel" aria-labelledby="tab-clustering" hidden>
+      <div class="block placeholder"><h2>Clustering</h2><p>Coming soon.</p></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="footer-label">Group members</p>
+      <ul class="members">
+        <li>Andrew Kozlevcar</li>
+        <li>Asif Mohammadi</li>
+        <li>Naman Patel</li>
+        <li>TJ Smith</li>
+        <li>Ryan Fryer</li>
+        <li>Tamiru Workneh</li>
+      </ul>
+    </div>
+  </footer>
+
+  <div class="tip" id="tip" role="presentation"></div>
+
+  <script src="assets/columns.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
