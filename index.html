@@ -6,7 +6,7 @@
   <title>Do Nutrients in FDA Labels Actually Help Us Make Healthy Decisions.</title>
   <meta name="description" content="Project dashboard: do the nutrients on FDA labels help us make healthy decisions?">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2545'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%230e7c86'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,8 +33,8 @@
         <button class="tab" role="tab" id="tab-overview" aria-controls="panel-overview" data-tab="overview">Project Overview</button>
         <button class="tab" role="tab" id="tab-engineering" aria-controls="panel-engineering" data-tab="engineering">Data Engineering</button>
         <button class="tab" role="tab" id="tab-eda" aria-controls="panel-eda" data-tab="eda">EDA</button>
-        <button class="tab" role="tab" id="tab-modeling" aria-controls="panel-modeling" data-tab="modeling">Modeling</button>
-        <button class="tab" role="tab" id="tab-clustering" aria-controls="panel-clustering" data-tab="clustering">Clustering</button>
+        <button class="tab" role="tab" id="tab-modeling" aria-controls="panel-modeling" data-tab="modeling">Unconditional Analysis</button>
+        <button class="tab" role="tab" id="tab-clustering" aria-controls="panel-clustering" data-tab="clustering">Conditional Analysis</button>
       </div>
     </div>
   </nav>
@@ -146,7 +146,7 @@
           <p class="small-note">Post-COVID NHANES data is not compatible with this cohort.</p>
         </article>
 
-        <h2 class="section-heading">Data Cleaning (Filtering Rows)</h2>
+        <h2 class="section-heading" data-jump="Cleaning: rows">Data Cleaning (Filtering Rows)</h2>
 
         <article class="block">
           <p class="eyebrow">Criteria to retain participants</p>
@@ -166,7 +166,7 @@
           <div class="funnel" id="funnel" role="list"></div>
         </article>
 
-        <h2 class="section-heading">Data Cleaning (Filtering Columns)</h2>
+        <h2 class="section-heading" data-jump="Cleaning: columns">Data Cleaning (Filtering Columns)</h2>
 
         <article class="block">
           <div class="block-head">
@@ -254,6 +254,19 @@
 
         <article class="block">
           <div class="block-head">
+            <p class="eyebrow">How strongly features within a group move together</p>
+            <span class="pill">16 groups</span>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#0e7c86"></span>Collapsed into one aggregate column</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#b7c6d8"></span>Parts kept as separate columns</span>
+          </div>
+          <div class="chart" id="coh-chart"></div>
+          <p class="fig-cap">Each bar is the average pairwise Spearman correlation between the features inside one group. Five groups sit at 0.67 or higher (highlighted): their parts move almost in lockstep, so each is collapsed into a single aggregate column. The rest sit at 0.45 or lower, so their parts carry different information and stay separate.</p>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
             <p class="eyebrow">From 277 predictors to 83</p>
             <span class="pill" id="wf-pill"></span>
           </div>
@@ -305,7 +318,7 @@
           <div class="column-card" id="column-card"></div>
         </article>
 
-        <h2 class="section-heading">WtHR by Continuous Controls</h2>
+        <h2 class="section-heading" data-jump="WtHR: continuous">WtHR by Continuous Controls</h2>
 
         <article class="block plot-block" id="line-block">
           <div class="block-head">
@@ -329,7 +342,7 @@
           <p class="plot-warn" id="line-warn" hidden></p>
         </article>
 
-        <h2 class="section-heading">WtHR by Categorical Controls</h2>
+        <h2 class="section-heading" data-jump="WtHR: categorical">WtHR by Categorical Controls</h2>
 
         <article class="block plot-block" id="box-block">
           <div class="block-head">
@@ -354,15 +367,252 @@
           <p class="plot-warn" id="box-warn" hidden></p>
         </article>
 
+        <h2 class="section-heading">Predictor Correlations</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Spearman correlation of the 83 predictors</p>
+            <span class="pill">83 × 83</span>
+          </div>
+          <div class="chart heat-wrap" id="heat-chart"></div>
+          <p class="fig-cap">Every pair of the 83 predictors (per 1,000 kcal). Predictors are grouped as nutrients, food groups and flavonoids, and ordered by similarity inside each group. Red means two predictors rise together; blue means one rises as the other falls. The red blocks are real eating patterns, such as a plant block (fiber, potassium, magnesium, vegetables) and an animal block (B12, phosphorus, dairy, meat). The blue stripes show that people who eat more added sugar and solid fat tend to eat less of the plant block. Hover a cell to read it.</p>
+        </article>
+
+        <h2 class="section-heading" data-jump="VIFs">Variance Inflation Factors (VIF)</h2>
+
+        <div class="grid-2">
+          <article class="block">
+            <div class="block-head">
+              <p class="eyebrow">Highest VIFs</p>
+              <span class="pill">Top 25 of 83</span>
+            </div>
+            <div class="chart" id="vif-bars"></div>
+            <p class="fig-cap">VIF shows how well one predictor can be rebuilt from all the others: above 5 is notable, above 10 is high. Only protein and choline cross 10, and both reflect real food blocks (animal foods) rather than duplicated columns.</p>
+          </article>
+          <article class="block">
+            <div class="block-head">
+              <p class="eyebrow">VIF of every predictor</p>
+              <span class="pill">83 predictors</span>
+            </div>
+            <div class="chart" id="vif-hist"></div>
+            <p class="fig-cap">Most predictors sit between about 1.5 and 8. 29 of the 83 are above 5 and only 2 are above 10, so collinearity is present but modest. The remaining overlap reflects how foods are eaten together.</p>
+          </article>
+        </div>
+
+        <h2 class="section-heading">PCA</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Variance explained</p>
+            <span class="pill">83 components</span>
+          </div>
+          <div class="pair">
+            <div class="chart" id="pca-scree"></div>
+            <div class="chart" id="pca-cum"></div>
+          </div>
+          <p class="fig-cap">PCA compresses the 83 standardized, log-scaled predictors into a few uncorrelated axes, ordered by how much of the variation each captures. PC1 stands out at 15.2%, PC2 adds 8.4%, and the rest fall away quickly. About 8 components are needed to reach half of the variance and 40 to reach 90%. PCA is used here for exploration, mainly to visualize the clusters later.</p>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">What PC1 and PC2 mean</p>
+            <span class="pill">Strongest loadings</span>
+          </div>
+          <div class="cards-2" id="pc-cards"></div>
+          <p class="fig-cap">Loadings show which predictors push a person's score up or down on each axis. PC1 separates whole, plant-based eating from highly processed eating, so it works as a diet-quality score. PC2 separates animal-sourced nutrients from plant compounds.</p>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Diet quality (PC1 score)</p>
+            <span class="pill">Average score</span>
+          </div>
+          <div class="legend" id="dq-legend"></div>
+          <div class="pair">
+            <div class="chart" id="dq-age"></div>
+            <div class="chart" id="dq-edu"></div>
+          </div>
+          <p class="fig-cap">Diet quality is each person's PC1 score in standard deviations (higher means more plant-rich). Women score higher than men, and the gap widens with age: women climb steadily after about 50 while men stay flat. By education, the lowest and highest groups score best. The lowest group is largely older immigrants whose traditional diets (beans, rice, vegetables, fruit) score high on PC1.</p>
+        </article>
+
+        <h2 class="section-heading">Clustering</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Choosing k: elbow plot</p>
+            <span class="pill">K-means on 83 predictors</span>
+          </div>
+          <div class="chart" id="elbow-chart"></div>
+          <p class="fig-cap">Within-cluster variation falls steeply from 1 to 2 clusters and then only gradually, so there is no sharp elbow. k = 2 scores best on silhouette and stability, but it only splits plant-rich from processed eating. We chose k = 3 because it keeps that split and adds a third, distinct pattern: an animal-forward group. Three readable diet patterns say more than a single healthy versus unhealthy line.</p>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Dietary patterns (k = 3)</p>
+            <span class="pill">3,196 people</span>
+          </div>
+          <div class="legend" id="cl-legend"></div>
+          <div class="chart" id="cl-chart"></div>
+          <p class="fig-cap">Each dot is a person, placed by their first two principal components; large circles mark the cluster centers. SAD means the standard American diet. These two axes capture only about 24% of the variation, so the clusters overlap more here than they do in the full 83-dimensional space.</p>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Cluster centroids</p>
+            <span class="pill">Selected features</span>
+          </div>
+          <div class="chart" id="cent-chart"></div>
+          <p class="fig-cap">Each cell is how far a cluster's average intake sits from the overall average, in standard deviations (red above, blue below). Plant-forward is high in dark greens, fruit, nuts, whole grains, fiber and potassium. SAD-forward is high in added sugars and refined grains and low in plant foods. Animal-forward is high in B12, vitamin D, protein, milk, eggs and meat; it is red meat and dairy driven rather than all animal foods, since yogurt, poultry and seafood stay near average.</p>
+        </article>
+
       </div>
     </section>
 
     <!-- ============ TABS 4-5: placeholders ============ -->
     <section class="panel" id="panel-modeling" role="tabpanel" aria-labelledby="tab-modeling" hidden>
-      <div class="block placeholder"><h2>Modeling</h2><p>Coming soon.</p></div>
+      <div class="blocks">
+
+        <h2 class="section-heading">The Six Models</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Models compared, all predicting WtHR</p>
+            <span class="pill">Same controls in every model</span>
+          </div>
+          <div class="cards-3">
+            <div class="mini"><span class="model-no">1</span><h4>Lower-bound baseline (B0)</h4><code>WtHR ~ Controls</code><p>The floor: how much demographics and lifestyle alone explain.</p></div>
+            <div class="mini"><span class="model-no">2</span><h4>Upper-bound baseline (B1)</h4><code>WtHR ~ Controls + Calories + all 83 predictors</code><p>The ceiling: the most that today's diet data can add.</p></div>
+            <div class="mini"><span class="model-no">3</span><h4>FDA label</h4><code>WtHR ~ Controls + Calories + 13 label nutrients</code><p>Food described the way the FDA describes it.</p></div>
+            <div class="mini"><span class="model-no">4</span><h4>"Apple a day" heuristic</h4><code>WtHR ~ Controls + Calories + 13 food groups</code><p>Intuitive food groups that are hard to game. Optimized for meaning.</p></div>
+            <div class="mini"><span class="model-no">5</span><h4>Lasso-selected</h4><code>WtHR ~ Controls + Calories + 13 selected features</code><p>The best 13 for prediction, however complex. Optimized for accuracy.</p></div>
+            <div class="mini"><span class="model-no">6</span><h4>Trade-off knee</h4><code>WtHR ~ Controls + Calories + 13 weighted-lasso features</code><p>A compromise between 4 and 5, picked at the knee of the frontier.</p></div>
+          </div>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">How models are scored</p>
+            <span class="pill">5-fold cross-validation</span>
+          </div>
+          <div class="cards-3">
+            <div class="mini"><h4>Out-of-fold R²</h4><p>The share of the variation in WtHR a model explains for people it never trained on.</p></div>
+            <div class="mini"><h4>Delta R²</h4><p>The gain over a reference model, read as extra percent of variation explained.</p></div>
+            <div class="mini"><h4>Paired bootstrap 95% CI</h4><p>Every model is tested on the same people, so uncertainty is a paired difference. If the interval excludes 0, the gain is real.</p></div>
+          </div>
+        </article>
+
+        <h2 class="section-heading" data-jump="Signal check">Does the Outcome Carry Enough Signal?</h2>
+
+        <div class="grid-2">
+          <article class="block verdict bad">
+            <div class="block-head">
+              <p class="eyebrow">Initial outcome: HbA1c</p>
+              <span class="pill warn">Not significant</span>
+            </div>
+            <table class="stats"><tbody>
+              <tr><th>Features chosen per fold</th><td class="right">5 to 10</td></tr>
+              <tr><th>Gain over baseline (ΔR²)</th><td class="right">+0.004</td></tr>
+              <tr><th>95% bootstrap CI</th><td class="right">−0.0055 to 0.0136</td></tr>
+            </tbody></table>
+            <p class="fig-cap">The interval contains zero, so diet adds no reliable signal for HbA1c. We did not proceed with it.</p>
+          </article>
+          <article class="block verdict good">
+            <div class="block-head">
+              <p class="eyebrow">Final outcome: WtHR</p>
+              <span class="pill">Significant</span>
+            </div>
+            <table class="stats"><tbody>
+              <tr><th>Features chosen per fold</th><td class="right">22 to 31</td></tr>
+              <tr><th>Gain over baseline (ΔR²)</th><td class="right">+0.031</td></tr>
+              <tr><th>95% bootstrap CI</th><td class="right">0.0156 to 0.0465</td></tr>
+            </tbody></table>
+            <p class="fig-cap">The interval excludes zero, so diet carries real signal for WtHR. The rest of this tab uses WtHR.</p>
+          </article>
+        </div>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">HbA1c: predictive gain by number of selected features</p>
+            <span class="pill">Gain over baseline</span>
+          </div>
+          <div class="chart" id="hb-chart"></div>
+          <p class="fig-cap">Features were added one at a time in the order lasso picks them. The gain peaks at one feature and then fades to nothing. That one feature is alcoholic drinks, picked first in all five folds. Everything after it is noise, which is also why the FDA label does partly well: its macronutrients let it recover some of the alcohol signal.</p>
+        </article>
+
+        <h2 class="section-heading" data-jump="Feature count">How Many Features?</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">WtHR: predictive gain by number of selected features</p>
+            <span class="pill">Shaded band = paired 95% CI</span>
+          </div>
+          <div class="toggle-row"><span class="legend-title">Gain over</span><div class="seg-toggle" id="sz-toggle"></div></div>
+          <div class="stat-row" id="sz-stats"></div>
+          <div class="chart" id="sz-chart"></div>
+          <p class="fig-cap">Gain rises quickly up to about 7 features and peaks at 13, the size of the FDA label. Adding more features after that does not help and slightly lowers it. Selected features beat the FDA label with statistical confidence from about 5 features on. Saturation (within 0.01 of the best) comes at 7, well above our soft minimum of 3, which suggests the models are picking up diet and not one narrow behavior.</p>
+        </article>
+
+        <h2 class="section-heading" data-jump="Trade-off">The Complexity Trade-Off</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Gain over the FDA label vs. discursive cost</p>
+            <span class="pill">13-feature models</span>
+          </div>
+          <div class="cost-key" id="cost-key"></div>
+          <div class="chart" id="fr-chart"></div>
+          <p class="fig-cap">Each feature carries a fixed discursive cost, from 0 (a food people recognize) to 4 (a compound), and the total is the label's complexity. Lasso penalties are raised in steps to make complex features more expensive. Small bits of simplicity cost little accuracy, then the curve drops fast. The knee sits at a cost of about 3.6, simpler than the heuristic (6), and it still beats the FDA label. Hover a point to see which features swapped in and out.</p>
+        </article>
+
+        <h2 class="section-heading" data-jump="New labels">What the New Labels Contain</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Coefficients of the 13 selected features</p>
+            <span class="pill">Controls and calories held fixed</span>
+          </div>
+          <div class="toggle-row"><span class="legend-title">Label</span><div class="seg-toggle" id="tor-toggle"></div></div>
+          <div class="legend" id="tor-legend"></div>
+          <div class="chart" id="tor-chart"></div>
+          <p class="fig-cap">Each bar is how much WtHR changes for a person with 1 SD higher intake of that feature, with the other features and controls held fixed. These are associations in a one-time survey, not causes. Several signs reflect behavior: water is positive because people with larger waists often start dieting and drink more water, and alcohol is negative largely because it is a swap for processed carbohydrates. Hover a bar for what each feature is tracking.</p>
+        </article>
+
+        <h2 class="section-heading" data-jump="Scoreboard">Model Scoreboard</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Out-of-fold R² by model</p>
+            <span class="pill">Controls vs. diet</span>
+          </div>
+          <div class="legend" id="sc-legend"></div>
+          <div class="chart" id="sc-chart"></div>
+          <p class="fig-cap">Controls alone explain about 9.9% of the variation in WtHR. The FDA label adds under one point. The lasso-selected 13 reach 13.4%, slightly above the 83-feature ceiling (B1), and the knee, scored with nested cross-validation to avoid an optimistic pick, reaches 12.6%.</p>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Paired gains with 95% intervals</p>
+            <span class="pill">Compare to zero, not to each other</span>
+          </div>
+          <div class="pair">
+            <div><p class="plot-note sub-title">Gain over the baseline (B0)</p><div class="chart" id="fo-b0"></div></div>
+            <div><p class="plot-note sub-title">Gain over the FDA label</p><div class="chart" id="fo-label"></div></div>
+          </div>
+          <p class="fig-cap">Teal means the interval excludes zero (a reliable gain), amber means it does not, and a model below zero is reliably worse. Because every model is scored on the same people, each interval is a paired difference, so overlapping intervals do not mean two models are equal. Against the FDA label, the lasso-selected set gains 0.027 and the knee gains 0.019, while the heuristic is indistinguishable from it.</p>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Summary table</p>
+            <span class="pill">WtHR, 5-fold out-of-fold</span>
+          </div>
+          <div class="table-wrap" id="sc-table"></div>
+        </article>
+
+      </div>
     </section>
     <section class="panel" id="panel-clustering" role="tabpanel" aria-labelledby="tab-clustering" hidden>
-      <div class="block placeholder"><h2>Clustering</h2><p>Coming soon.</p></div>
+      <div class="block placeholder"><h2>Conditional Analysis</h2><p>Coming soon.</p></div>
     </section>
 
   </main>
@@ -383,7 +633,9 @@
 
   <div class="tip" id="tip" role="presentation"></div>
 
-  <script src="assets/columns.js?v=4"></script>
-  <script src="assets/app.js?v=4"></script>
+  <script src="assets/columns.js?v=7"></script>
+  <script src="assets/eda_extra.js?v=7"></script>
+  <script src="assets/uncond_data.js?v=7"></script>
+  <script src="assets/app.js?v=7"></script>
 </body>
 </html>
