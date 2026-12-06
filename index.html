@@ -6,7 +6,7 @@
   <title>Do Nutrients in FDA Labels Actually Help Us Make Healthy Decisions.</title>
   <meta name="description" content="Project dashboard: do the nutrients on FDA labels help us make healthy decisions?">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2545'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%230e7c86'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=7">
+  <link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -110,6 +110,12 @@
               <p>Taller people tend to have larger waists. Dividing by height corrects for this and gives a unitless ratio.</p>
             </div>
           </div>
+        </article>
+
+        <h2 class="section-heading">Limitations and Assumptions</h2>
+
+        <article class="block">
+          <table class="score-table lim-table"><thead><tr><th>Limitation</th><th>What it means</th></tr></thead><tbody><tr><td><strong>Only one outcome</strong></td><td>Everything is judged on waist-to-height ratio. Other health outcomes may favor other features.</td></tr><tr><td><strong>Cross-sectional design</strong></td><td>One survey cannot separate cause from effect. Reverse causation is possible, and people with diabetes or on medication were removed.</td></tr><tr><td><strong>Unstable feature selection</strong></td><td>Many predictors are correlated, so the exact 13 chosen can change from fold to fold. Stability selection would help.</td></tr><tr><td><strong>Self-constructed discursive cost</strong></td><td>The 0 to 4 cost scale is evenly spaced and built by us. No survey evidence backs it.</td></tr><tr><td><strong>Limited data</strong></td><td>All results come from NHANES 2017 to 2018 and were not tested on another cohort. About 3,000 people is also small for models with many predictors.</td></tr><tr><td><strong>Self-reported intake</strong></td><td>Diet recall is subject to underreporting and recall error.</td></tr><tr><td><strong>One or two days of diet</strong></td><td>Short recall windows are noisy measures of usual diet.</td></tr></tbody></table>
         </article>
 
       </div>
@@ -483,9 +489,9 @@
             <div class="mini"><span class="model-no">1</span><h4>Lower-bound baseline (B0)</h4><code>WtHR ~ Controls</code><p>The floor: how much demographics and lifestyle alone explain.</p></div>
             <div class="mini"><span class="model-no">2</span><h4>Upper-bound baseline (B1)</h4><code>WtHR ~ Controls + Calories + all 83 predictors</code><p>The ceiling: the most that today's diet data can add.</p></div>
             <div class="mini"><span class="model-no">3</span><h4>FDA label</h4><code>WtHR ~ Controls + Calories + 13 label nutrients</code><p>Food described the way the FDA describes it.</p></div>
-            <div class="mini"><span class="model-no">4</span><h4>"Apple a day" heuristic</h4><code>WtHR ~ Controls + Calories + 13 food groups</code><p>Intuitive food groups that are hard to game. Optimized for meaning.</p></div>
-            <div class="mini"><span class="model-no">5</span><h4>Lasso-selected</h4><code>WtHR ~ Controls + Calories + 13 selected features</code><p>The best 13 for prediction, however complex. Optimized for accuracy.</p></div>
-            <div class="mini"><span class="model-no">6</span><h4>Trade-off knee</h4><code>WtHR ~ Controls + Calories + 13 weighted-lasso features</code><p>A compromise between 4 and 5, picked at the knee of the frontier.</p></div>
+            <div class="mini"><span class="model-no">4</span><h4>All Accessibility</h4><code>WtHR ~ Controls + Calories + 13 food groups</code><p>Intuitive food groups that are hard to game. Optimized for meaning.</p></div>
+            <div class="mini"><span class="model-no">5</span><h4>All Informativity</h4><code>WtHR ~ Controls + Calories + 13 selected features</code><p>The best 13 for prediction, however complex. Optimized for accuracy.</p></div>
+            <div class="mini"><span class="model-no">6</span><h4>Accessibility-Informativity Compromise</h4><code>WtHR ~ Controls + Calories + 13 weighted-lasso features</code><p>A compromise between 4 and 5, picked at the knee of the accessibility-informativity frontier.</p></div>
           </div>
         </article>
 
@@ -536,23 +542,22 @@
             <span class="pill">Gain over baseline</span>
           </div>
           <div class="chart" id="hb-chart"></div>
-          <p class="fig-cap">Features were added one at a time in the order lasso picks them. The gain peaks at one feature and then fades to nothing. That one feature is alcoholic drinks, picked first in all five folds. Everything after it is noise, which is also why the FDA label does partly well: its macronutrients let it recover some of the alcohol signal.</p>
+          <p class="fig-cap">Features were added one at a time in order of how informative they are (the order a lasso picks them). The gain peaks at one feature and then fades to nothing. That one feature is alcoholic drinks, picked first in all five folds. Everything after it is noise, which is also why the FDA label does partly well: its macronutrients let it recover some of the alcohol signal.</p>
         </article>
 
-        <h2 class="section-heading" data-jump="Feature count">How Many Features?</h2>
+        <h2 class="section-heading" data-jump="Right number?">Are 13 features the right number?</h2>
 
         <article class="block">
           <div class="block-head">
-            <p class="eyebrow">WtHR: predictive gain by number of selected features</p>
+            <p class="eyebrow">WtHR: predictive gain over the FDA label by number of selected features</p>
             <span class="pill">Shaded band = paired 95% CI</span>
           </div>
-          <div class="toggle-row"><span class="legend-title">Gain over</span><div class="seg-toggle" id="sz-toggle"></div></div>
           <div class="stat-row" id="sz-stats"></div>
           <div class="chart" id="sz-chart"></div>
-          <p class="fig-cap">Gain rises quickly up to about 7 features and peaks at 13, the size of the FDA label. Adding more features after that does not help and slightly lowers it. Selected features beat the FDA label with statistical confidence from about 5 features on. Saturation (within 0.01 of the best) comes at 7, well above our soft minimum of 3, which suggests the models are picking up diet and not one narrow behavior.</p>
+          <p class="fig-cap">Gain rises quickly up to about 7 features and peaks at 13, the size of the FDA label. Adding more features after that does not help and slightly lowers it. Features added in order of informativity beat the FDA label with statistical confidence from about 5 features on. Saturation (within 0.01 of the best) comes at 7, well above our soft minimum of 3, which suggests the models are picking up diet and not one narrow behavior.</p>
         </article>
 
-        <h2 class="section-heading" data-jump="Trade-off">The Complexity Trade-Off</h2>
+        <h2 class="section-heading" data-jump="Trade-off">What is the trade-off between informativity and accessibility?</h2>
 
         <article class="block">
           <div class="block-head">
@@ -561,7 +566,7 @@
           </div>
           <div class="cost-key" id="cost-key"></div>
           <div class="chart" id="fr-chart"></div>
-          <p class="fig-cap">Each feature carries a fixed discursive cost, from 0 (a food people recognize) to 4 (a compound), and the total is the label's complexity. Lasso penalties are raised in steps to make complex features more expensive. Small bits of simplicity cost little accuracy, then the curve drops fast. The knee sits at a cost of about 3.6, simpler than the heuristic (6), and it still beats the FDA label. Hover a point to see which features swapped in and out.</p>
+          <div class="cap-row"><div class="formula-box" aria-label="Weighted lasso penalty"><span class="formula"><i>λ</i> <span class="sum"><span class="lim"><i>p</i></span><span class="sig">Σ</span><span class="lim"><i>j</i> = 1</span></span> (1 + <i>γ c<sub>j</sub></i>) |<i>β<sub>j</sub></i>|</span></div><p class="fig-cap">Each feature carries a fixed discursive cost, from 0 (a food people recognize) to 4 (a compound), and the total is the label's complexity. Penalties on complex features are raised in steps to make them more expensive. Small bits of simplicity cost little accuracy, then the curve drops fast. The compromise sits at a cost of about 3.6, simpler than All Accessibility (6), and it still beats the FDA label. Hover a point to see which features swapped in and out.</p></div>
         </article>
 
         <h2 class="section-heading" data-jump="New labels">What the New Labels Contain</h2>
@@ -574,7 +579,7 @@
           <div class="toggle-row"><span class="legend-title">Label</span><div class="seg-toggle" id="tor-toggle"></div></div>
           <div class="legend" id="tor-legend"></div>
           <div class="chart" id="tor-chart"></div>
-          <p class="fig-cap">Each bar is how much WtHR changes for a person with 1 SD higher intake of that feature, with the other features and controls held fixed. These are associations in a one-time survey, not causes. Several signs reflect behavior: water is positive because people with larger waists often start dieting and drink more water, and alcohol is negative largely because it is a swap for processed carbohydrates. Hover a bar for what each feature is tracking.</p>
+          <p class="fig-cap">Bar color shows the kind of feature (it does not change with the sign). Each bar is how much WtHR changes for a person with 1 SD higher intake of that feature, with the other features and controls held fixed. These are associations in a one-time survey, not causes. Several signs reflect behavior: water is positive because people with larger waists often start dieting and drink more water, and alcohol is negative largely because it is a swap for processed carbohydrates. Hover a bar for what each feature is tracking.</p>
         </article>
 
         <h2 class="section-heading" data-jump="Scoreboard">Model Scoreboard</h2>
@@ -586,7 +591,7 @@
           </div>
           <div class="legend" id="sc-legend"></div>
           <div class="chart" id="sc-chart"></div>
-          <p class="fig-cap">Controls alone explain about 9.9% of the variation in WtHR. The FDA label adds under one point. The lasso-selected 13 reach 13.4%, slightly above the 83-feature ceiling (B1), and the knee, scored with nested cross-validation to avoid an optimistic pick, reaches 12.6%.</p>
+          <p class="fig-cap">Controls alone explain about 9.9% of the variation in WtHR. The FDA label adds under one point. All Informativity (13 features) reaches 13.4%, slightly above the 83-feature ceiling (B1), and the Accessibility-Informativity Compromise, scored with nested cross-validation to avoid an optimistic pick, reaches 12.6%.</p>
         </article>
 
         <article class="block">
@@ -598,7 +603,7 @@
             <div><p class="plot-note sub-title">Gain over the baseline (B0)</p><div class="chart" id="fo-b0"></div></div>
             <div><p class="plot-note sub-title">Gain over the FDA label</p><div class="chart" id="fo-label"></div></div>
           </div>
-          <p class="fig-cap">Teal means the interval excludes zero (a reliable gain), amber means it does not, and a model below zero is reliably worse. Because every model is scored on the same people, each interval is a paired difference, so overlapping intervals do not mean two models are equal. Against the FDA label, the lasso-selected set gains 0.027 and the knee gains 0.019, while the heuristic is indistinguishable from it.</p>
+          <p class="fig-cap">Teal means the interval excludes zero (a reliable gain), amber means it does not, and a model below zero is reliably worse. Because every model is scored on the same people, each interval is a paired difference, so overlapping intervals do not mean two models are equal. Against the FDA label, All Informativity gains 0.027 and the Compromise gains 0.019, while All Accessibility is indistinguishable from it.</p>
         </article>
 
         <article class="block">
@@ -612,7 +617,106 @@
       </div>
     </section>
     <section class="panel" id="panel-clustering" role="tabpanel" aria-labelledby="tab-clustering" hidden>
-      <div class="block placeholder"><h2>Conditional Analysis</h2><p>Coming soon.</p></div>
+      <div class="blocks">
+
+        <h2 class="section-heading">Who We Compare</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Groups used to compare label performance</p>
+            <span class="pill">3,196 people</span>
+          </div>
+          <div class="cards-4">
+            <div class="mini"><h4>Diet pattern</h4><p>From k-means on the 83 diet features only.</p><div class="load-row"><span class="lchip hi">SAD-forward 1,366</span><span class="lchip hi">Plant-forward 879</span><span class="lchip hi">Animal-forward 951</span></div></div>
+            <div class="mini"><h4>Age</h4><p>Three bands.</p><div class="load-row"><span class="lchip hi">20–39</span><span class="lchip hi">40–59</span><span class="lchip hi">60+</span></div></div>
+            <div class="mini"><h4>Sex</h4><p>Men and women.</p><div class="load-row"><span class="lchip hi">Men 1,471</span><span class="lchip hi">Women 1,725</span></div></div>
+            <div class="mini"><h4>Race and ethnicity</h4><p>Six groups (NH = non-Hispanic).</p><div class="load-row"><span class="lchip hi">Mexican American</span><span class="lchip hi">Other Hispanic</span><span class="lchip hi">NH White</span><span class="lchip hi">NH Black</span><span class="lchip hi">NH Asian</span><span class="lchip hi">Other/multiracial</span></div></div>
+          </div>
+          <p class="fig-cap">The clusters use diet only. Age, sex and race are the controls, now used as the groups we compare results across. Education stood out in the results, so it is shown as an exploratory extra and is not formally tested.</p>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">How the test works</p>
+            <span class="pill">Bonferroni threshold 0.0042</span>
+          </div>
+          <div class="cards-3">
+            <div class="mini"><span class="model-no">1</span><h4>Score each person</h4><p>For every person, how much better is a label's prediction than the reference model's? That is a per-person gain, scaled to ΔR².</p></div>
+            <div class="mini"><span class="model-no">2</span><h4>Regress gain on group</h4><p>Predict the gain from diet pattern, age, sex and race together, for three comparisons: label vs baseline, All Informativity vs label, Compromise vs label.</p></div>
+            <div class="mini"><span class="model-no">3</span><h4>Wald test per grouping</h4><p>Does a grouping matter at all? With 12 tests (4 groupings × 3 comparisons), a result counts only if p is below 0.05 ÷ 12 = 0.0042.</p></div>
+          </div>
+        </article>
+
+        <h2 class="section-heading" data-jump="Same diets?">Do the Labels See the Same Diets?</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">How well 13 features recover the full diet clusters</p>
+            <span class="pill">Adjusted Rand index</span>
+          </div>
+          <div class="chart" id="ari-chart"></div>
+          <p class="fig-cap">Each label's 13 features were clustered into three groups and compared with the clusters from all 83 features (1 means identical). The shaded band shows where random 13-feature sets land. The FDA label does no better than a random pick, while All Accessibility and All Informativity sit slightly above the typical random set. A label's gains in a group depend partly on whether it sees that group's diet at all.</p>
+        </article>
+
+        <h2 class="section-heading" data-jump="Who benefits">Who Benefits? (One-Way)</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Predictive gain over the baseline, by subgroup</p>
+            <span class="pill">Not adjusted for other groups</span>
+          </div>
+          <div class="toggle-row"><span class="legend-title">Show</span><div class="seg-toggle" id="sub-toggle"></div></div>
+          <div class="chart" id="sub-chart"></div>
+          <p class="fig-cap">Each dot is a label's gain in out-of-fold R² over controls alone, for one subgroup, with that subgroup's size on the right. These are one-way splits that ignore the other groupings, so use them to explore, not to conclude. Plant-forward eaters, NH White participants and people with high income, high education and full food security tend to gain most. The oldest age group, NH Black and multiracial participants, and the lowest-education groups gain least.</p>
+        </article>
+
+        <h2 class="section-heading" data-jump="Real?">Are the Differences Real?</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Wald test p-values, by grouping and comparison</p>
+            <span class="pill">Threshold 0.0042</span>
+          </div>
+          <div class="table-wrap" id="wald-table"></div>
+          <p class="fig-cap">None of the four pre-specified groupings passes the corrected threshold, so the data are consistent with the gain being roughly uniform across groups. A few cells are suggestive (amber): sex for the label vs baseline, race for label vs baseline and All Informativity vs label, and education, which was only added because it stood out. Education for the Compromise is the smallest p in the table, but it was not a pre-planned test.</p>
+        </article>
+
+        <h2 class="section-heading" data-jump="Differences">Where the Differences Come From</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Group effect on predictive gain, vs. the reference group</p>
+            <span class="pill">95% intervals</span>
+          </div>
+          <div class="toggle-row"><span class="legend-title">Comparison</span><div class="seg-toggle" id="cf-toggle"></div></div>
+          <div class="legend" id="cf-legend"></div>
+          <div class="chart" id="cf-chart"></div>
+          <p class="fig-cap">Each dot is how much more (right) or less (left) predictive gain a group sees than its reference group, holding the others fixed. For race, NH White participants gain most from the label, and for education, gains jump for people with some college or more. Both All Informativity and Compromise gains concentrate among the highly educated. Almost every interval crosses zero, which fits the "mostly uniform" reading.</p>
+        </article>
+
+        <h2 class="section-heading" data-jump="Why">Why? Plausible Explanations</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Pooled model vs. a model fit only on the group</p>
+            <span class="pill">Gain over baseline</span>
+          </div>
+          <div class="toggle-row"><span class="legend-title">Label</span><div class="seg-toggle" id="ex-toggle"></div></div>
+          <div class="legend" id="ex-legend"></div>
+          <div class="pair">
+            <div><p class="plot-note sub-title">Education</p><div class="chart" id="ex-edu"></div></div>
+            <div><p class="plot-note sub-title">Race and ethnicity</p><div class="chart" id="ex-race"></div></div>
+          </div>
+          <p class="fig-cap">If a model refit on one group gains more than the pooled model does, that group's diet-to-WtHR signal likely looks different. If it gains no more, the signal is more likely just weaker there. For most groups refitting does not help (gaps shrink or flip), pointing to a weaker signal. NH Asian participants are the standout: refitting lifts the label and All Accessibility a lot, so the signal looks different.</p>
+        </article>
+
+        <div class="cards-3">
+          <div class="mini"><h4>Sex</h4><p>Men's gains are smaller, and the signal looks similar but weaker. Women are more likely to change their diet after unfavorable body changes, a stronger form of reverse causation that the model rewards as predictive power.</p></div>
+          <div class="mini"><h4>Education</h4><p>The signal looks similar but weaker at lower education. A likely cause is reporting accuracy: higher-education respondents tend to report diet more accurately, which matters most for the Compromise and All Informativity sets, which use a more intricate set of features.</p></div>
+          <div class="mini"><h4>Race</h4><p>Culture shapes where nutrients come from. In the full cohort soy comes mostly from shakes, powders and bars, but in the NH Asian group it comes from tofu and edamame, so the same predictor carries a different meaning.</p></div>
+        </div>
+
+      </div>
     </section>
 
   </main>
@@ -633,9 +737,10 @@
 
   <div class="tip" id="tip" role="presentation"></div>
 
-  <script src="assets/columns.js?v=7"></script>
-  <script src="assets/eda_extra.js?v=7"></script>
-  <script src="assets/uncond_data.js?v=7"></script>
-  <script src="assets/app.js?v=7"></script>
+  <script src="assets/columns.js?v=11"></script>
+  <script src="assets/eda_extra.js?v=11"></script>
+  <script src="assets/uncond_data.js?v=11"></script>
+  <script src="assets/cond_data.js?v=11"></script>
+  <script src="assets/app.js?v=11"></script>
 </body>
 </html>
