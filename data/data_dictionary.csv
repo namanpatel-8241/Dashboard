@@ -12,6 +12,8 @@ LBXTC,Outcomes,Total cholesterol.,mg/dL,TCHOL_J,
 LBXHSCRP,Outcomes,High-sensitivity C-reactive protein (inflammation marker).,mg/L,HSCRP_J,Strongly right-skewed; consider log transform. Values > 10 mg/L often reflect acute infection.
 BMXBMI,Outcomes,Body mass index.,kg/m^2,BMX_J,"Treated as an outcome, not a control (diet affects it)."
 BMXWAIST,Outcomes,Waist circumference.,cm,BMX_J,"Treated as an outcome, not a control."
+BMXHT,Outcomes,Standing height.,cm,BMX_J,"Body measurement. Used with BMXWAIST to derive WHTR."
+WHTR,Outcomes,Waist-to-height ratio (BMXWAIST / BMXHT). Final outcome.,ratio,BMX_J (derived),"Waist circumference divided by standing height, both in cm. Missing if either is missing. Spelled WHTR in the file and written WtHR in the writeup."
 SBP,Outcomes,Mean systolic blood pressure across available readings.,mm Hg,BPX_J (derived),"Mean of BPXSY1-BPXSY4, skipping missing readings. Missing if no valid reading."
 DBP,Outcomes,Mean diastolic blood pressure across available readings.,mm Hg,BPX_J (derived),Mean of BPXDI1-BPXDI4; readings of 0 (pulse audible to zero) set to missing before averaging.
 SMOKING,Lifestyle (controls),Cigarette smoking status.,category,SMQ_J (derived),"'never' = SMQ020 == 2 (fewer than 100 cigarettes in life); 'former' = SMQ020 == 1 and SMQ040 == 3 (not at all now); 'current' = SMQ040 in {1, 2} (every day or some days). Refused/Don't know recoded to missing before deriving."

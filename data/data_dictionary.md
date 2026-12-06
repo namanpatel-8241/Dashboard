@@ -1,6 +1,6 @@
 # Data Dictionary: `analytic_cohort.csv`
 
-One row per participant in the final modeling cohort: **3,286 adults** from NHANES 2017-2018, **305 columns**. Built in `combining.ipynb`. A machine-readable version of this table is in `data_dictionary.csv`.
+One row per participant in the final modeling cohort: **3,286 adults** from NHANES 2017-2018, **307 columns**. Built in `combining.ipynb`. A machine-readable version of this table is in `data_dictionary.csv`.
 
 ## Cohort
 
@@ -30,7 +30,7 @@ One row per participant in the final modeling cohort: **3,286 adults** from NHAN
 |---|---|
 | Identifier | 1 |
 | Demographics (controls) | 6 |
-| Outcomes | 8 |
+| Outcomes | 10 |
 | Lifestyle (controls) | 5 |
 | Diabetes questionnaire (exclusion inputs) | 3 |
 | Exclusion flags | 3 |
@@ -41,7 +41,7 @@ One row per participant in the final modeling cohort: **3,286 adults** from NHAN
 | Diet: nutrients per 1,000 kcal | 64 |
 | Diet: food groups per 1,000 kcal | 37 |
 | Diet: flavonoids per 1,000 kcal | 37 |
-| **Total** | **305** |
+| **Total** | **307** |
 
 
 ## Identifier
@@ -71,6 +71,8 @@ One row per participant in the final modeling cohort: **3,286 adults** from NHAN
 | `LBXHSCRP` | High-sensitivity C-reactive protein (inflammation marker). | mg/L | HSCRP_J | Strongly right-skewed; consider log transform. Values > 10 mg/L often reflect acute infection. |
 | `BMXBMI` | Body mass index. | kg/m^2 | BMX_J | Treated as an outcome, not a control (diet affects it). |
 | `BMXWAIST` | Waist circumference. | cm | BMX_J | Treated as an outcome, not a control. |
+| `BMXHT` | Standing height. | cm | BMX_J | Body measurement. Used with BMXWAIST to derive WHTR. |
+| `WHTR` | Waist-to-height ratio (BMXWAIST / BMXHT). Final outcome. | ratio | BMX_J (derived) | Waist circumference divided by standing height, both in cm. Missing if either is missing. Spelled WHTR in the file and written WtHR in the writeup. |
 | `SBP` | Mean systolic blood pressure across available readings. | mm Hg | BPX_J (derived) | Mean of BPXSY1-BPXSY4, skipping missing readings. Missing if no valid reading. |
 | `DBP` | Mean diastolic blood pressure across available readings. | mm Hg | BPX_J (derived) | Mean of BPXDI1-BPXDI4; readings of 0 (pulse audible to zero) set to missing before averaging. |
 
