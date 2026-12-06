@@ -1176,9 +1176,8 @@
   }));
 
   /* --- WtHR size curve with toggle --- */
-  var szMode = 'label';
-  function szData() { return szMode === 'label' ? U.sz.over_label : U.sz.over_b0; }
-  function szRefs() { return szMode === 'label' ? U.sz.refs_label : U.sz.refs_b0; }
+  function szData() { return U.sz.over_label; }
+  function szRefs() { return U.sz.refs_label; }
   function szStats() {
     var d = szData(), best = d.reduce(function (a, b) { return b.d > a.d ? b : a; }, d[0]);
     var sat = d.filter(function (x) { return x.d >= best.d - 0.01; })[0], sig = d.filter(function (x) { return x.lo > 0; })[0];
@@ -1193,7 +1192,6 @@
     drawCurve(szData(), szRefs(), [{ k: st.sat.k, label: 'saturation k = ' + st.sat.k, dy: 0 }, { k: st.best.k, label: 'peak k = ' + st.best.k, dy: 16 }],
       'WtHR: predictive gain by number of selected features', null)(el, W);
   });
-  segToggle($('#sz-toggle'), [['label', 'FDA label'], ['b0', 'Baseline (B0)']], 'label', function (v) { szMode = v; repaint($('#sz-chart')); });
 
   /* --- frontier --- */
   (function () {
@@ -1205,12 +1203,14 @@
     return w ? 'From the previous step: out ' + w.out.map(niceName).join(', ') + '; in ' + w.in.map(niceName).join(', ') : null;
   }
   regStatic('modeling', $('#fr-chart'), function (el, W) {
-    var F = U.fr, m = { l: 78, r: 24, t: 24, b: 56 }, H = 430;
+    var F = U.fr, m = { l: 112, r: 24, t: 24, b: 70 }, H = 444;
     var svg = svgRoot(W, H, 'Frontier: gain over the FDA label against discursive cost'), A = newAxes(svg);
-    var sx = lin(0, 30, m.l, W - m.r), sy = lin(-0.01, 0.045, H - m.b, m.t);
+    var sx = lin(30, 0, m.l, W - m.r), sy = lin(-0.01, 0.045, H - m.b, m.t);
     A.y(sy, range(-0.01, 0.04, 0.01), m.l, W - m.r, function (v) { return Math.abs(v) < 1e-9 ? '0' : sgn(v, 2); });
     A.x(sx, range(0, 30, 5), m.t, H - m.b);
-    A.xTitle((m.l + W - m.r) / 2, H - 8, 'Discursive cost of the label (lower = simpler to explain)');
+    svg.appendChild(s('text', { 'class': 'ref-lab', x: m.l, y: H - 22, 'text-anchor': 'start' }, '← more complex, more informative'));
+    svg.appendChild(s('text', { 'class': 'ref-lab', x: W - m.r, y: H - 22, 'text-anchor': 'end' }, 'simpler, more accessible →'));
+    A.xTitle((m.l + W - m.r) / 2, H - 8, 'Discursive cost of the label (left = most complex, right = simplest)');
     A.yTitle(16, (m.t + H - m.b) / 2, 'Gain over the FDA label (ΔR²)');
     svg.appendChild(s('line', { x1: m.l, x2: W - m.r, y1: sy(0), y2: sy(0), stroke: '#8b97a8', 'stroke-width': 1.4 }));
     var front = F.pts.filter(function (p) { return p.front; }).sort(function (a, b) { return a.cost - b.cost; });
@@ -1238,33 +1238,38 @@
       svg.appendChild(s('text', { 'class': 'ann', x: x + dx, y: y + dy, 'text-anchor': anchor || 'start', style: 'fill:' + color }, lab));
     }
     var L = F.label, Hh = F.heur, S = F.sel, K = F.knee;
-    marker('FDA label', sx(L.cost), sy(0), 'diamond', '#b45309', ['Cost ' + L.cost, 'The reference (gain 0)'], 'FDA label', -14, 22, 'end');
-    marker('Apple-a-day heuristic', sx(Hh.cost), sy(Hh.d), 'square', '#009E73', ['Cost ' + Hh.cost, 'Gain ' + sgn(Hh.d, 4), '95% CI ' + sgn(Hh.lo, 4) + ' to ' + sgn(Hh.hi, 4)], 'Heuristic', 12, -10);
-    marker('Lasso-selected (γ = 0)', sx(S.cost), sy(S.d), 'circle', '#134074', ['Cost ' + S.cost, 'Gain ' + sgn(S.d, 4), '95% CI ' + sgn(S.lo, 4) + ' to ' + sgn(S.hi, 4), 'Best prediction, most complex'], 'Lasso-selected', -12, -12, 'end');
+    [Hh, S].forEach(function (q) { svg.appendChild(s('line', { x1: sx(q.cost), x2: sx(q.cost), y1: sy(q.lo), y2: sy(q.hi), stroke: BLUE, 'stroke-opacity': .45, 'stroke-width': 2.5 })); });
+    marker('FDA label', sx(L.cost), sy(0), 'diamond', '#b45309', ['Cost ' + L.cost, 'The reference (gain 0)'], 'FDA label', 0, 26, 'middle');
+    marker('All Accessibility', sx(Hh.cost), sy(Hh.d), 'square', '#009E73', ['Cost ' + Hh.cost, 'Gain ' + sgn(Hh.d, 4), '95% CI ' + sgn(Hh.lo, 4) + ' to ' + sgn(Hh.hi, 4)], 'All Accessibility', -12, -12, 'end');
+    marker('All Informativity (γ = 0)', sx(S.cost), sy(S.d), 'circle', '#134074', ['Cost ' + S.cost, 'Gain ' + sgn(S.d, 4), '95% CI ' + sgn(S.lo, 4) + ' to ' + sgn(S.hi, 4), 'Best prediction, most complex'], 'All Informativity', -12, 22, 'end');
     var kl = ['Cost ' + K.cost, 'Gain ' + sgn(K.d, 4) + ' (nested CV: ' + sgn(K.nested, 4) + ')', '95% CI ' + sgn(K.lo, 4) + ' to ' + sgn(K.hi, 4)], sw = swapText(K.g); if (sw) kl.push(sw);
-    marker('Knee (γ = ' + K.g.toFixed(2) + ')', sx(K.cost), sy(K.d), 'big', TEAL, kl, 'Knee', 14, -12);
+    marker('Accessibility-Informativity Compromise (γ = ' + K.g.toFixed(2) + ')', sx(K.cost), sy(K.d), 'big', TEAL, kl, 'Accessibility-Informativity Compromise', 6, -18, 'end');
     el.appendChild(svg);
   });
 
   /* --- tornado of coefficients --- */
   var torSet = 'sel';
+  var FLAV = { FL_APIGEN: 1, FL_TOT_ANTHOCYAN: 1, FL_TOT_ISOFLAV: 1 }, NUTR = { POTA: 1, ATOA: 1, SFAT: 1, M201: 1, MOIS: 1 };
+  function grpOf(f) { return FLAV[f] ? 'Flavonoid' : NUTR[f] ? 'Nutrient' : 'Food group'; }
   (function () {
     var lg = $('#tor-legend');
-    [[TEAL, 'Higher intake goes with a smaller WtHR'], [AMBER, 'Higher intake goes with a larger WtHR']].forEach(function (p) {
+    [[GROUP_COL.Nutrient, 'Nutrient'], [GROUP_COL['Food group'], 'Food group'], [GROUP_COL.Flavonoid, 'Flavonoid']].forEach(function (p) {
       var it = h('span', 'legend-item'), sw = h('span', 'legend-swatch'); sw.style.background = p[0]; it.appendChild(sw); it.appendChild(document.createTextNode(p[1])); lg.appendChild(it);
     });
   })();
   regStatic('modeling', $('#tor-chart'), function (el, W) {
     var rows = U.tor[torSet].slice().sort(function (a, b) { return a.coef - b.coef; });
-    var rh = 32, m = { l: 190, r: 40, t: 14, b: 58 }, H = m.t + rows.length * rh + m.b;
-    var lim = 0.02, svg = svgRoot(W, H, 'Coefficients of the 13 features in the ' + (torSet === 'sel' ? 'lasso-selected' : 'knee') + ' label'), A = newAxes(svg);
+    var rh = 32, m = { l: 190, r: 40, t: 14, b: 66 }, H = m.t + rows.length * rh + m.b;
+    var lim = 0.02, svg = svgRoot(W, H, 'Coefficients of the 13 features in the ' + (torSet === 'sel' ? 'All Informativity' : 'Accessibility-Informativity Compromise') + ' label'), A = newAxes(svg);
     var sx = lin(-lim, lim, m.l, W - m.r);
     A.x(sx, range(-0.02, 0.02, 0.01), m.t, H - m.b, function (v) { return Math.abs(v) < 1e-9 ? '0' : sgn(v, 2); });
     A.xTitle((m.l + W - m.r) / 2, H - 8, 'Change in WtHR per 1 SD higher intake (other features and controls held fixed)');
+    svg.appendChild(s('text', { 'class': 'ref-lab', x: m.l, y: H - 24, 'text-anchor': 'start' }, '← higher intake, smaller WtHR'));
+    svg.appendChild(s('text', { 'class': 'ref-lab', x: W - m.r, y: H - 24, 'text-anchor': 'end' }, 'higher intake, larger WtHR →'));
     rows.forEach(function (r, i) {
       var y = m.t + i * rh, x0 = sx(0), x1 = sx(r.coef), neg = r.coef < 0;
       svg.appendChild(s('text', { 'class': 'row-label', x: m.l - 12, y: y + rh / 2 + 4, 'text-anchor': 'end' }, niceName(r.f)));
-      var bar = s('rect', { 'class': 'bar-hit', x: Math.min(x0, x1), y: y + 5, width: Math.max(2, Math.abs(x1 - x0)), height: rh - 10, rx: 3, fill: neg ? TEAL : AMBER });
+      var bar = s('rect', { 'class': 'bar-hit', x: Math.min(x0, x1), y: y + 5, width: Math.max(2, Math.abs(x1 - x0)), height: rh - 10, rx: 3, fill: GROUP_COL[grpOf(r.f)] });
       var lines = [sgn(r.coef, 4) + ' WtHR per 1 SD', 'Selected in ' + r.folds + ' of 5 training folds', 'Discursive cost ' + r.cost];
       var why = U.why[r.f]; if (why) lines.push(why);
       tipOn(bar, niceName(r.f), lines); svg.appendChild(bar);
@@ -1273,7 +1278,7 @@
     svg.appendChild(s('line', { x1: sx(0), x2: sx(0), y1: m.t - 4, y2: H - m.b, stroke: '#566274', 'stroke-width': 1.4 }));
     el.appendChild(svg);
   });
-  segToggle($('#tor-toggle'), [['sel', 'Lasso-selected'], ['knee', 'Knee']], 'sel', function (v) { torSet = v; repaint($('#tor-chart')); });
+  segToggle($('#tor-toggle'), [['sel', 'All Informativity'], ['knee', 'Accessibility-Informativity Compromise']], 'sel', function (v) { torSet = v; repaint($('#tor-chart')); });
 
   /* --- scoreboard --- */
   (function () {
@@ -1283,7 +1288,7 @@
     });
   })();
   regStatic('modeling', $('#sc-chart'), function (el, W) {
-    var M = U.sc, rh = 38, m = { l: 210, r: 70, t: 14, b: 52 }, H = m.t + M.length * rh + m.b, base = M[0].r2;
+    var M = U.sc, rh = 38, m = { l: 300, r: 70, t: 14, b: 52 }, H = m.t + M.length * rh + m.b, base = M[0].r2;
     var svg = svgRoot(W, H, 'Out-of-fold R-squared by model'), A = newAxes(svg), sx = lin(0, 0.15, m.l, W - m.r);
     A.x(sx, range(0, 0.15, 0.05), m.t, H - m.b, function (v) { return Math.round(v * 100) + '%'; });
     A.xTitle((m.l + W - m.r) / 2, H - 8, 'Out-of-fold R² (share of WtHR variation explained)');
@@ -1304,7 +1309,7 @@
 
   function forest(key, refName) {
     return function (el, W) {
-      var rows = U.sc.filter(function (d) { return d[key]; }), rh = 40, m = { l: 128, r: 18, t: 12, b: 50 }, H = m.t + rows.length * rh + m.b;
+      var rows = U.sc.filter(function (d) { return d[key]; }), rh = 40, m = { l: 270, r: 18, t: 12, b: 50 }, H = m.t + rows.length * rh + m.b;
       var svg = svgRoot(W, H, 'Paired gains over ' + refName), A = newAxes(svg), sx = lin(-0.02, 0.055, m.l, W - m.r);
       A.x(sx, [-0.02, 0, 0.02, 0.04], m.t, H - m.b, function (v) { return Math.abs(v) < 1e-9 ? '0' : sgn(v, 2); });
       A.xTitle((m.l + W - m.r) / 2, H - 8, 'Gain in out-of-fold R²');
@@ -1336,12 +1341,154 @@
       return h('td', cls, sgn(v[0], 4) + '  (' + sgn(v[1], 4) + ', ' + sgn(v[2], 4) + ')');
     }
     U.sc.forEach(function (d) {
-      var tr = h('tr'); if (d.feat === 13 && /selected|Knee/i.test(d.name)) tr.className = 'hl';
+      var tr = h('tr'); if (d.feat === 13 && /All Informativity|Compromise/.test(d.name)) tr.className = 'hl';
       tr.appendChild(h('td', null, d.name)); tr.appendChild(h('td', null, String(d.feat))); tr.appendChild(h('td', null, d.r2.toFixed(3)));
       tr.appendChild(cell(d.b0)); tr.appendChild(cell(d.lab)); body.appendChild(tr);
     });
     tb.appendChild(body); box.appendChild(tb);
   })();
+
+
+  /* ---------- Conditional Analysis tab (data from assets/cond_data.js) ---------- */
+  var Cd = window.NHANES_COND;
+  var LAB_COL = { Label: '#b45309', Heuristic: '#009E73', Selected: '#134074', Knee: '#0e7c86' };
+  var LAB_NAME = { Label: 'FDA label', Heuristic: 'All Accessibility', Selected: 'All Informativity', Knee: 'Accessibility-Informativity Compromise' };
+  var GREY = '#8b97a8';
+  function legendInto(box, items, hollow) {
+    items.forEach(function (p) {
+      var it = h('span', 'legend-item'), sw = h('span', 'legend-swatch');
+      sw.style.background = p[2] ? '#fff' : p[0]; sw.style.borderRadius = '50%';
+      if (p[2]) sw.style.border = '2px solid ' + p[0];
+      it.appendChild(sw); it.appendChild(document.createTextNode(p[1])); box.appendChild(it);
+    });
+  }
+
+  /* --- cluster recovery (ARI) --- */
+  regStatic('clustering', $('#ari-chart'), function (el, W) {
+    var L = Cd.ari.lenses, R = Cd.ari.rand, rh = 44, m = { l: 280, r: 30, t: 40, b: 52 }, H = m.t + L.length * rh + m.b;
+    var svg = svgRoot(W, H, 'Adjusted Rand index of each label against the full diet clusters'), A = newAxes(svg), sx = lin(0, 0.5, m.l, W - m.r);
+    A.x(sx, range(0, 0.5, 0.1), m.t, H - m.b, function (v) { return v.toFixed(1); });
+    A.xTitle((m.l + W - m.r) / 2, H - 8, 'Agreement with the 83-feature clusters (ARI)');
+    var band = s('rect', { x: sx(R[0]), y: m.t, width: sx(R[2]) - sx(R[0]), height: H - m.b - m.t, fill: '#3b6ea8', 'fill-opacity': .12 });
+    tipOn(band, 'Random 13-feature sets', ['5th percentile ' + R[0].toFixed(2), 'Median ' + R[1].toFixed(2), '95th percentile ' + R[2].toFixed(2)]); svg.appendChild(band);
+    svg.appendChild(s('line', { 'class': 'dash-line', x1: sx(R[1]), x2: sx(R[1]), y1: m.t, y2: H - m.b }));
+    svg.appendChild(s('text', { 'class': 'dash-label', x: sx(R[1]), y: m.t - 22, 'text-anchor': 'middle' }, 'Random 13-feature sets'));
+    svg.appendChild(s('text', { 'class': 'ref-lab', x: sx(R[1]), y: m.t - 8, 'text-anchor': 'middle' }, 'band = 5th to 95th percentile'));
+    var keys = ['Label', 'Heuristic', 'Selected', 'Knee'];
+    L.forEach(function (d, i) {
+      var y = m.t + i * rh + rh / 2, col = LAB_COL[keys[i]];
+      svg.appendChild(s('text', { 'class': 'row-label', x: m.l - 12, y: y + 4, 'text-anchor': 'end' }, d[0]));
+      svg.appendChild(s('line', { x1: sx(0), x2: sx(d[1]), y1: y, y2: y, stroke: col, 'stroke-width': 3, 'stroke-opacity': .35 }));
+      var c = s('circle', { 'class': 'dot-pt', cx: sx(d[1]), cy: y, r: 8, fill: col }); c.style.cursor = 'pointer';
+      tipOn(c, d[0], ['ARI ' + d[1].toFixed(3), 'Higher than ' + d[2].toFixed(0) + '% of random 13-feature sets']); svg.appendChild(c);
+      svg.appendChild(s('text', { 'class': 'val-text', x: sx(d[1]) + 14, y: y + 4 }, d[1].toFixed(2)));
+    });
+    el.appendChild(svg);
+  });
+
+  /* --- one-way subgroup gains --- */
+  var subMode = 'all';
+  regStatic('clustering', $('#sub-chart'), function (el, W) {
+    var S = Cd.sub, keys = ['Label', 'Heuristic', 'Selected', 'Knee'], rh = 23, gh = 30, m = { l: 190, r: 64, t: 36, b: 52 };
+    var layout = [], y = m.t, last = null;
+    S.forEach(function (d) { if (d.attr !== last) { layout.push({ head: d.attr, y: y }); y += gh; last = d.attr; } layout.push({ d: d, y: y }); y += rh; });
+    var H = y + m.b, svg = svgRoot(W, H, 'Predictive gain over the baseline by subgroup'), A = newAxes(svg), sx = lin(-0.03, 0.08, m.l, W - m.r);
+    A.x(sx, range(-0.02, 0.08, 0.02), m.t - 6, H - m.b, function (v) { return Math.abs(v) < 1e-9 ? '0' : sgn(v, 2); });
+    A.xTitle((m.l + W - m.r) / 2, H - 8, 'Gain in out-of-fold R² over controls alone');
+    svg.appendChild(s('line', { x1: sx(0), x2: sx(0), y1: m.t - 6, y2: H - m.b, stroke: '#566274', 'stroke-width': 1.4 }));
+    var lx = m.l;
+    (subMode === 'all' ? keys : [subMode]).forEach(function (k) {
+      svg.appendChild(s('circle', { cx: lx + 6, cy: 14, r: 6, fill: LAB_COL[k] }));
+      var t = s('text', { 'class': 'row-label small', x: lx + 18, y: 18 }, LAB_NAME[k]); svg.appendChild(t); lx += 34 + LAB_NAME[k].length * 7;
+    });
+    var ids = { Pattern: 'Diet pattern', Sex: 'Sex', Age: 'Age', Race: 'Race', Income: 'Income', Education: 'Education', 'Food security': 'Food security', Smoking: 'Smoking', 'Physical activity': 'Physical activity' };
+    layout.forEach(function (r) {
+      if (r.head) { svg.appendChild(s('text', { 'class': 'block-label', x: 6, y: r.y + 20 }, ids[r.head] || r.head)); return; }
+      var d = r.d, cy = r.y + rh / 2;
+      svg.appendChild(s('line', { x1: m.l, x2: W - m.r, y1: cy, y2: cy, stroke: '#eef1f5' }));
+      svg.appendChild(s('text', { 'class': 'row-label small', x: m.l - 12, y: cy + 4, 'text-anchor': 'end' }, d.group));
+      svg.appendChild(s('text', { 'class': 'ref-lab', x: W - 8, y: cy + 4, 'text-anchor': 'end' }, 'n ' + nfInt.format(d.n)));
+      keys.forEach(function (k, i) {
+        if (subMode !== 'all' && subMode !== k) return;
+        var c = s('circle', { 'class': 'dot-pt', cx: sx(d.v[i]), cy: cy, r: subMode === 'all' ? 5 : 6.5, fill: LAB_COL[k] }); c.style.cursor = 'pointer';
+        tipOn(c, d.group + ' (n = ' + nfInt.format(d.n) + ')', [LAB_NAME[k] + ': ' + sgn(d.v[i], 3) + ' over controls alone']); svg.appendChild(c);
+      });
+    });
+    el.appendChild(svg);
+  });
+  segToggle($('#sub-toggle'), [['all', 'All four'], ['Label', 'FDA label'], ['Heuristic', 'All Accessibility'], ['Selected', 'All Informativity'], ['Knee', 'Accessibility-Informativity Compromise']], 'all', function (v) { subMode = v; repaint($('#sub-chart')); });
+
+  /* --- Wald table --- */
+  (function () {
+    var Wd = Cd.wald, tb = h('table', 'score-table wald'), th = h('thead'), hr = h('tr');
+    hr.appendChild(h('th', null, 'Grouping')); Wd.cols.forEach(function (c) { hr.appendChild(h('th', null, c)); });
+    th.appendChild(hr); tb.appendChild(th);
+    var body = h('tbody');
+    Wd.rows.forEach(function (r) {
+      var tr = h('tr'); tr.appendChild(h('td', null, r[0]));
+      for (var i = 1; i <= 3; i++) {
+        var p = r[i], cls = p < Wd.thr ? 'sig' : p < 0.05 ? 'sugg' : '', td = h('td', cls, p.toFixed(3));
+        td.title = p < Wd.thr ? 'Passes the corrected threshold' : p < 0.05 ? 'Suggestive, but above the corrected threshold' : 'No evidence of a difference';
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    });
+    tb.appendChild(body); $('#wald-table').appendChild(tb);
+  })();
+
+  /* --- coefficient (moderator) chart --- */
+  var cfMode = 'Label vs B0';
+  legendInto($('#cf-legend'), [[TEAL, 'Interval excludes zero (p < 0.05)'], [GREY, 'Interval includes zero']]);
+  regStatic('clustering', $('#cf-chart'), function (el, W) {
+    var rows = Cd.cf[cfMode], rh = 26, gh = 34, m = { l: 190, r: 26, t: 14, b: 52 }, y = m.t, lay = [], last = null;
+    rows.forEach(function (d) { if (d.mod !== last) { lay.push({ head: d.mod, ref: d.ref, y: y }); y += gh; last = d.mod; } lay.push({ d: d, y: y }); y += rh; });
+    var H = y + m.b, svg = svgRoot(W, H, 'Group effects on predictive gain for ' + cfMode), A = newAxes(svg), sx = lin(-0.07, 0.07, m.l, W - m.r);
+    A.x(sx, range(-0.06, 0.06, 0.02), m.t, H - m.b, function (v) { return Math.abs(v) < 1e-9 ? '0' : sgn(v, 2); });
+    A.xTitle((m.l + W - m.r) / 2, H - 8, 'Extra predictive gain vs. the reference group (ΔR²)');
+    svg.appendChild(s('line', { x1: sx(0), x2: sx(0), y1: m.t, y2: H - m.b, stroke: '#566274', 'stroke-width': 1.4 }));
+    lay.forEach(function (r) {
+      if (r.head) { svg.appendChild(s('text', { 'class': 'block-label', x: 6, y: r.y + 22 }, r.head + ' (reference: ' + r.ref + ')')); return; }
+      var d = r.d, cy = r.y + rh / 2, col = d.p < 0.05 ? TEAL : GREY;
+      svg.appendChild(s('text', { 'class': 'row-label small', x: m.l - 12, y: cy + 4, 'text-anchor': 'end' }, d.g));
+      svg.appendChild(s('line', { x1: sx(d.lo), x2: sx(d.hi), y1: cy, y2: cy, stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-opacity': .7 }));
+      var c = s('circle', { 'class': 'dot-pt', cx: sx(d.c), cy: cy, r: 6, fill: col }); c.style.cursor = 'pointer';
+      var hit = s('rect', { 'class': 'hit', x: m.l, y: r.y, width: W - m.l - m.r, height: rh });
+      tipOn(hit, d.g + ' vs ' + d.ref, [sgn(d.c, 4) + ' in ΔR²', '95% CI ' + sgn(d.lo, 4) + ' to ' + sgn(d.hi, 4), 'p = ' + d.p.toFixed(3)]);
+      svg.appendChild(c); svg.appendChild(hit);
+    });
+    el.appendChild(svg);
+  });
+  segToggle($('#cf-toggle'), [['Label vs B0', 'FDA label vs baseline'], ['Selected vs Label', 'All Informativity vs FDA label'], ['Knee vs Label', 'Accessibility-Informativity Compromise vs FDA label']], 'Label vs B0', function (v) { cfMode = v; repaint($('#cf-chart')); });
+
+  /* --- pooled vs refit dumbbells --- */
+  var exMode = 'Label';
+  legendInto($('#ex-legend'), [['#8b97a8', 'Pooled model (all people)', true], [TEAL, 'Model refit on this group only']]);
+  function dumbbell(key) {
+    return function (el, W) {
+      var rows = Cd.ex[key], rh = 40, m = { l: 150, r: 20, t: 12, b: 52 }, H = m.t + rows.length * rh + m.b;
+      var svg = svgRoot(W, H, 'Pooled versus group-specific gain'), A = newAxes(svg), sx = lin(-0.06, 0.09, m.l, W - m.r);
+      A.x(sx, range(-0.06, 0.09, 0.03), m.t, H - m.b, function (v) { return Math.abs(v) < 1e-9 ? '0' : sgn(v, 2); });
+      A.xTitle((m.l + W - m.r) / 2, H - 8, 'Gain over controls alone (ΔR²)');
+      svg.appendChild(s('line', { x1: sx(0), x2: sx(0), y1: m.t, y2: H - m.b, stroke: '#566274', 'stroke-width': 1.4 }));
+      rows.forEach(function (r, i) {
+        var cy = m.t + i * rh + rh / 2, v = r[exMode], pooled = v[0], own = v[1];
+        svg.appendChild(s('text', { 'class': 'row-label small', x: m.l - 10, y: cy - 1, 'text-anchor': 'end' }, r.g));
+        svg.appendChild(s('text', { 'class': 'ref-lab', x: m.l - 10, y: cy + 13, 'text-anchor': 'end' }, 'n ' + nfInt.format(r.n)));
+        svg.appendChild(s('line', { x1: sx(pooled), x2: sx(own), y1: cy, y2: cy, stroke: TEAL, 'stroke-width': 3, 'stroke-opacity': .45 }));
+        svg.appendChild(s('circle', { cx: sx(pooled), cy: cy, r: 6, fill: '#fff', stroke: '#8b97a8', 'stroke-width': 2.2 }));
+        var c = s('circle', { 'class': 'dot-pt', cx: sx(own), cy: cy, r: 6.5, fill: TEAL }); c.style.cursor = 'pointer';
+        var hit = s('rect', { 'class': 'hit', x: m.l, y: cy - rh / 2, width: W - m.l - m.r, height: rh });
+        tipOn(hit, r.g + ' (n = ' + nfInt.format(r.n) + ')', [LAB_NAME[exMode] + ' label', 'Pooled model: ' + sgn(pooled, 4), 'Refit on this group: ' + sgn(own, 4), 'Change: ' + sgn(own - pooled, 4)]);
+        svg.appendChild(c); svg.appendChild(hit);
+      });
+      el.appendChild(svg);
+    };
+  }
+  regStatic('clustering', $('#ex-edu'), dumbbell('edu'));
+  regStatic('clustering', $('#ex-race'), dumbbell('race'));
+  segToggle($('#ex-toggle'), [['Label', 'FDA label'], ['Heuristic', 'All Accessibility'], ['Knee', 'Accessibility-Informativity Compromise'], ['Selected', 'All Informativity']], 'Label', function (v) { exMode = v; repaint($('#ex-edu')); repaint($('#ex-race')); });
+
+  (onShow.clustering = onShow.clustering || []).push(function () { paintAll('clustering'); });
 
   (onShow.modeling = onShow.modeling || []).push(function () { paintAll('modeling'); });
 

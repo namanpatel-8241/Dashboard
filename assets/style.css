@@ -509,3 +509,34 @@ table.score-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .ref-lab { font: 600 11px var(--sans); fill: #566274; }
 .band-fill { fill: #3b6ea8; fill-opacity: .16; }
 @media (max-width: 860px) { .stat-row { grid-template-columns: 1fr; } }
+.wald td.sugg { background: var(--amber-soft); color: #7a3d06; font-weight: 700; }
+.wald td.sig { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+.wald td { text-align: center; }
+.wald th { text-align: center; }
+.wald th:first-child, .wald td:first-child { text-align: left; }
+
+/* limitations tables */
+.lim-table td:first-child{width:28%;vertical-align:top}
+.lim-table td,.lim-table th{text-align:left}
+
+.lim-table td{white-space:normal}
+.blocks{grid-template-columns:minmax(0,1fr)}
+.formula-box{display:inline-flex;flex-direction:column;gap:4px;margin:10px 0 0;padding:10px 14px;background:#f4f7fb;border:1px solid var(--line);border-radius:10px}
+.formula-lab{font:700 .7rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.formula{font-family:var(--serif);font-size:1.15rem;color:var(--navy);white-space:nowrap}
+.formula .sum{display:inline-block;position:relative;padding:0 .15em}
+.formula sup,.formula sub{font-size:.65em;line-height:0}
+.formula-note{font-size:.8rem;color:var(--muted)}
+
+.chart-rel{position:relative}
+.chart-rel .formula-box{position:absolute;left:96px;bottom:84px;margin:0;padding:6px 12px;background:rgba(244,247,251,.92)}
+
+.chart-rel .formula-box{bottom:80px;padding:4px 12px}
+.formula .sum{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .1em}
+.formula .sum .lim{font-size:.6rem;font-family:var(--serif)}
+.formula .sum .sig{font-size:1.3rem}
+.chart-rel .formula-box{bottom:72px;left:84px}
+
+.cap-row{display:flex;gap:18px;align-items:flex-start;margin-top:10px}
+.cap-row .formula-box{margin:0;flex:none;padding:10px 16px}
+.cap-row .fig-cap{margin:0;flex:1}
