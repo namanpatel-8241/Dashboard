@@ -1,4 +1,4 @@
-/* Project dashboard, Project Overview tab.
+/* Project dashboard.
    Plain JavaScript, no libraries. Data comes from assets/columns.js (window.NHANES). */
 (function () {
   'use strict';
@@ -52,6 +52,7 @@
 
   /* ---------- tabs ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var onShow = {}; // tab id -> functions that run when that tab is shown (bar animations)
   function selectTab(id, focus) {
     if (!tabs.some(function (t) { return t.dataset.tab === id; })) id = 'overview';
     tabs.forEach(function (t) {
@@ -63,6 +64,7 @@
     });
     try { history.replaceState(null, '', '#' + id); } catch (e) { /* file:// in some browsers */ }
     if (typeof refreshChart === 'function') refreshChart();
+    (onShow[id] || []).forEach(function (fn) { fn(); });
   }
   tabs.forEach(function (t, i) {
     t.addEventListener('click', function () { selectTab(t.dataset.tab); });
@@ -75,8 +77,6 @@
       if (j !== null) { e.preventDefault(); selectTab(tabs[j].dataset.tab, true); }
     });
   });
-  selectTab(location.hash.replace('#', '') || 'overview');
-
   /* ---------- funnel: people removed at each step ---------- */
   (function renderFunnel() {
     var box = $('#funnel');
@@ -105,29 +105,107 @@
     function grow() {
       if (done) return;
       done = true;
-      bars.forEach(function (b, i) {
-        b.style.transitionDelay = (i * 70) + 'ms';
-        b.style.width = b.dataset.w + '%';
-      });
+      // wait two frames so the bars start from zero width when the tab has just appeared
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        bars.forEach(function (b, i) {
+          b.style.transitionDelay = (i * 70) + 'ms';
+          b.style.width = b.dataset.w + '%';
+        });
+      }); });
     }
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        if (entries.some(function (e) { return e.isIntersecting; })) { grow(); io.disconnect(); }
-      }, { threshold: 0.2 });
-      io.observe(box);
-      setTimeout(grow, 2500); // safety net, e.g. for printing or screenshots
-    } else {
-      grow();
-    }
+    (onShow.engineering = onShow.engineering || []).push(grow);
   })();
 
-  /* ---------- column groups (clickable) + explorer ---------- */
+  /* ---------- waterfall: 277 dietary columns down to 83 predictors ---------- */
+  (function renderWaterfall() {
+    var START = 277, END = 83;
+    // Counts come from replaying the notebook's pruning rules on the data dictionary
+    var steps = [
+      { label: 'Use densities (per 1,000 kcal)', sub: 'Daily totals dropped', d: -139 },
+      { label: 'Sparse predictors', sub: 'Organ meat (over 95% zeros)', d: -1 },
+      { label: 'Duplicates', sub: 'Alcohol; two legume columns', d: -3 },
+      { label: 'Part-whole: nutrients', sub: 'Fat, vitamin A, folate and similar', d: -14 },
+      { label: 'Part-whole: food-group totals', sub: 'Fruit, vegetables, grains, dairy and similar', d: -8 },
+      { label: 'Energy identity', sub: 'Carbohydrates', d: -1 },
+      { label: 'Part-whole: flavonoids', sub: '37 compounds down to 10', d: -27 },
+      { label: 'Legumes kept as one column', sub: 'Renamed single legume measure', d: 1 },
+      { label: 'Implicit part-whole: marine omega-3s', sub: 'Three fatty acids combined into one', d: -2 },
+      { label: 'Implicit part-whole: sugar', sub: 'Total sugar replaced by natural sugar (added sugar stays)', d: 0, swap: true }
+    ];
+    var box = $('#waterfall');
+    var bars = [];
+    function addRow(label, sub, before, after, kind, deltaText) {
+      var row = h('div', 'funnel-row wf-row');
+      row.setAttribute('role', 'listitem');
+      var lab = h('div', 'funnel-label');
+      lab.appendChild(h('span', null, label));
+      if (sub) lab.appendChild(h('small', 'wf-sub', sub));
+      row.appendChild(lab);
+      var track = h('div', 'bar-track');
+      var seg = h('div', 'wf-seg ' + kind);
+      var lo = Math.min(before, after), hi = Math.max(before, after);
+      if (kind === 'total') { seg.style.left = '0'; seg.dataset.w = (after / START * 100).toFixed(2); }
+      else { seg.style.left = (lo / START * 100).toFixed(2) + '%'; seg.dataset.w = Math.max((hi - lo) / START * 100, 0.7).toFixed(2); }
+      track.appendChild(seg);
+      bars.push(seg);
+      row.appendChild(track);
+      var nums = h('div', 'funnel-nums');
+      nums.appendChild(h('span', 'remaining', nfInt.format(after)));
+      if (deltaText) nums.appendChild(h('span', 'removed' + (kind === 'add' ? ' add' : kind === 'swap' ? ' swap' : ''), deltaText));
+      row.appendChild(nums);
+      box.appendChild(row);
+    }
+    var cur = START;
+    addRow('All dietary columns', '139 daily + 138 per 1,000 kcal', 0, START, 'total', null);
+    steps.forEach(function (st) {
+      var next = cur + st.d;
+      var text = st.swap ? 'swap' : (st.d > 0 ? '+' : '−') + nfInt.format(Math.abs(st.d));
+      addRow(st.label, st.sub, cur, next, st.swap ? 'swap' : (st.d > 0 ? 'add' : 'cut'), text);
+      cur = next;
+    });
+    if (cur !== END) console.error('Waterfall does not end at ' + END + ': ' + cur);
+    addRow('Final predictors', '46 nutrients, 27 food groups, 10 flavonoids', 0, cur, 'total final', null);
+    $('#wf-pill').textContent = nfInt.format(START) + ' → ' + nfInt.format(cur) + ' columns';
+
+    var done = false;
+    function grow() {
+      if (done) return;
+      done = true;
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        bars.forEach(function (b, i) {
+          b.style.transitionDelay = (i * 60) + 'ms';
+          b.style.width = b.dataset.w + '%';
+        });
+      }); });
+    }
+    (onShow.engineering = onShow.engineering || []).push(grow);
+  })();
+
+  /* ---------- column categories (plain blocks, Data Engineering tab) ---------- */
+  (function renderGroups() {
+    var box = $('#groups');
+    var total = 0;
+    D.groups.forEach(function (g) {
+      total += g.columns.length;
+      var card = h('div', 'group-card');
+      card.setAttribute('role', 'listitem');
+      card.appendChild(h('div', 'count', nfInt.format(g.columns.length)));
+      card.appendChild(h('div', 'name', g.name));
+      box.appendChild(card);
+    });
+    var t = h('div', 'group-card total');
+    t.setAttribute('role', 'listitem');
+    t.appendChild(h('div', 'count', nfInt.format(total)));
+    t.appendChild(h('div', 'name', 'Total columns'));
+    box.appendChild(t);
+  })();
+  $('#people-count').textContent = nfInt.format(D.people);
+
+  /* ---------- explorer (EDA tab): category dropdown, then column dropdown ---------- */
+  var selGroup = $('#sel-group');
   var selCol = $('#sel-column');
   var card = $('#column-card');
-  var colLabel = $('#col-label');
-  var controls = document.querySelector('.controls');
   card.setAttribute('aria-live', 'polite');
-  $('#people-count').textContent = nfInt.format(D.people);
 
   function option(value, label) {
     var o = document.createElement('option');
@@ -139,6 +217,11 @@
     text = String(text).replace(/\.$/, '');
     return text.length > 62 ? text.slice(0, 59).replace(/\s+\S*$/, '') + '…' : text;
   }
+
+  D.groups.forEach(function (g) {
+    selGroup.appendChild(option(g.name, g.name));
+  });
+
   function fillColumns(groupName, preferred) {
     clear(selCol);
     var g = D.groups.filter(function (x) { return x.name === groupName; })[0];
@@ -148,42 +231,10 @@
     selCol.value = preferred && g.columns.indexOf(preferred) >= 0 ? preferred : g.columns[0];
   }
 
-  var groupBtns = [];
-  (function renderGroups() {
-    var box = $('#groups');
-    var total = 0;
-    D.groups.forEach(function (g) {
-      total += g.columns.length;
-      var b = h('button', 'group-card selectable');
-      b.type = 'button';
-      b.dataset.group = g.name;
-      b.setAttribute('aria-pressed', 'false');
-      b.appendChild(h('div', 'count', nfInt.format(g.columns.length)));
-      b.appendChild(h('div', 'name', g.name));
-      b.addEventListener('click', function () { selectGroup(g.name, true); });
-      box.appendChild(b);
-      groupBtns.push(b);
-    });
-    var t = h('div', 'group-card total');
-    t.appendChild(h('div', 'count', nfInt.format(total)));
-    t.appendChild(h('div', 'name', 'Total columns'));
-    box.appendChild(t);
-  })();
-
-  function selectGroup(name, scroll, preferred) {
-    groupBtns.forEach(function (b) {
-      var on = b.dataset.group === name;
-      b.classList.toggle('selected', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    colLabel.textContent = 'Column in ' + name;
-    fillColumns(name, preferred);
+  selGroup.addEventListener('change', function () {
+    fillColumns(selGroup.value);
     renderColumn(selCol.value);
-    if (scroll && window.matchMedia && window.matchMedia('(max-width: 860px)').matches) {
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      controls.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    }
-  }
+  });
   selCol.addEventListener('change', function () { renderColumn(selCol.value); });
 
   /* --- table builders --- */
@@ -360,5 +411,10 @@
 
   /* start on Demographics > RIAGENDR (Sex) */
   var startGroup = 'Demographics (controls)';
-  selectGroup(D.groups.some(function (g) { return g.name === startGroup; }) ? startGroup : D.groups[0].name, false, 'RIAGENDR');
+  selGroup.value = D.groups.some(function (g) { return g.name === startGroup; }) ? startGroup : D.groups[0].name;
+  fillColumns(selGroup.value, 'RIAGENDR');
+  renderColumn(selCol.value);
+
+  /* open the tab named in the address (#engineering, #eda, ...) or the first one */
+  selectTab(location.hash.replace('#', '') || 'overview');
 })();

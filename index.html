@@ -15,6 +15,10 @@
   <header class="masthead">
     <div class="wrap">
       <h1>Do Nutrients in FDA Labels Actually Help Us Make Healthy Decisions.</h1>
+      <a class="repo-link" href="https://github.com/ajkrays/ModelingFP" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        Project Repo
+      </a>
     </div>
   </header>
 
@@ -27,7 +31,8 @@
     <div class="wrap">
       <div class="tablist" role="tablist">
         <button class="tab" role="tab" id="tab-overview" aria-controls="panel-overview" data-tab="overview">Project Overview</button>
-        <button class="tab" role="tab" id="tab-eda" aria-controls="panel-eda" data-tab="eda">Data Engineering and EDA</button>
+        <button class="tab" role="tab" id="tab-engineering" aria-controls="panel-engineering" data-tab="engineering">Data Engineering</button>
+        <button class="tab" role="tab" id="tab-eda" aria-controls="panel-eda" data-tab="eda">EDA</button>
         <button class="tab" role="tab" id="tab-modeling" aria-controls="panel-modeling" data-tab="modeling">Modeling</button>
         <button class="tab" role="tab" id="tab-clustering" aria-controls="panel-clustering" data-tab="clustering">Clustering</button>
       </div>
@@ -39,8 +44,6 @@
     <!-- ============ TAB 1: PROJECT OVERVIEW ============ -->
     <section class="panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
       <div class="blocks">
-
-        <h2 class="section-heading">Project Overview</h2>
 
         <article class="block goal">
           <p class="eyebrow">Goal statement</p>
@@ -91,12 +94,37 @@
           </article>
         </div>
 
-        <h2 class="section-heading">Data Overview</h2>
+        <article class="block">
+          <p class="eyebrow">Why waist-to-height ratio</p>
+          <div class="cards-3">
+            <div class="mini accent">
+              <h4>Why WtHR</h4>
+              <p>A narrow view of health that largely tracks obesity, where diet plays an outsized role. We trade the breadth of health outcomes for predictive results.</p>
+            </div>
+            <div class="mini">
+              <h4>Why not BMI</h4>
+              <p>BMI is distorted by muscle and can label professional athletes as obese. Waist circumference is more robust to this.</p>
+            </div>
+            <div class="mini">
+              <h4>Why not raw waist size</h4>
+              <p>Taller people tend to have larger waists. Dividing by height corrects for this and gives a unitless ratio.</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============ TAB 2: DATA ENGINEERING ============ -->
+    <section class="panel" id="panel-engineering" role="tabpanel" aria-labelledby="tab-engineering" hidden>
+      <div class="blocks">
+
+        <h2 class="section-heading">Data Introduction</h2>
 
         <article class="block">
           <p class="eyebrow">Data source</p>
           <h3 class="block-title">National Health and Nutrition Examination Survey (NHANES)</h3>
-          <p>2017&ndash;2018 cohort. Diets were linked to FPED for food groups and to the Flavonoid Database for plant compounds.</p>
+          <p>Diets were linked to FPED for food groups and to the Flavonoid Database for plant compounds.</p>
         </article>
 
         <article class="block">
@@ -110,6 +138,15 @@
             <div class="mini"><span class="num">5</span><h4>Questionnaire</h4><p>Smoking, alcohol, consumer history and other background questions.</p></div>
           </div>
         </article>
+
+        <article class="block cohort">
+          <p class="eyebrow">Cohort</p>
+          <p class="cohort-year">2017&ndash;2018</p>
+          <p class="cohort-line">This is the only NHANES cohort used in the project.</p>
+          <p class="small-note">Post-COVID NHANES data is not compatible with this cohort.</p>
+        </article>
+
+        <h2 class="section-heading">Data Cleaning (Filtering Rows)</h2>
 
         <article class="block">
           <p class="eyebrow">Criteria to retain participants</p>
@@ -129,29 +166,145 @@
           <div class="funnel" id="funnel" role="list"></div>
         </article>
 
-        <article class="block explorer">
+        <h2 class="section-heading">Data Cleaning (Filtering Columns)</h2>
+
+        <article class="block">
           <div class="block-head">
             <p class="eyebrow">Columns</p>
             <span class="pill">305 columns in analytic_cohort.csv</span>
           </div>
-          <p class="block-sub">Click a category to see its columns, then choose a column to see its distribution across the <span id="people-count">3,286</span> people in the final cohort.</p>
-          <div class="groups" id="groups" role="group" aria-label="Column categories"></div>
-          <div class="controls">
-            <div class="field">
-              <label for="sel-column" id="col-label">Column</label>
-              <select id="sel-column"></select>
+          <div class="groups" id="groups" role="list" aria-label="Column categories"></div>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Controls</p>
+            <span class="pill">9 controls</span>
+          </div>
+          <p class="block-sub">Held fixed in every model, so a nutrient is credited only for information beyond demographics and lifestyle.</p>
+          <p class="sub-label">Categorical <span>5</span></p>
+          <div class="cards-5">
+            <div class="mini"><h4>Sex</h4><p>Male &middot; Female</p></div>
+            <div class="mini"><h4>Race / ethnicity</h4><p>Mexican American &middot; Other Hispanic &middot; White &middot; Black &middot; Asian &middot; Multiracial</p></div>
+            <div class="mini"><h4>Education</h4><p>Below 9th grade &middot; 9th&ndash;11th grade &middot; High school / GED &middot; Some college &middot; College graduate</p></div>
+            <div class="mini"><h4>Food security</h4><p>Full &middot; Marginal &middot; Low &middot; Very low</p></div>
+            <div class="mini"><h4>Smoking</h4><p>Never &middot; Former &middot; Current</p></div>
+          </div>
+          <p class="sub-label">Continuous <span>4</span></p>
+          <div class="cards-4">
+            <div class="mini"><h4>Age</h4><p>In years.</p></div>
+            <div class="mini"><h4>Income-to-poverty ratio</h4><p>Family income relative to the poverty line, from 1 to 5 (capped).</p></div>
+            <div class="mini"><h4>Physical activity</h4><p>Total weekly activity, in MET-minutes.</p></div>
+            <div class="mini"><h4>Sedentary time</h4><p>Time spent sitting in a typical day.</p></div>
+          </div>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Dietary predictors</p>
+            <span class="pill">Selection decisions</span>
+          </div>
+          <p class="sub-label">Conceptual decisions</p>
+          <div class="cards-2">
+            <div class="mini">
+              <h4>Sparse predictors</h4>
+              <p class="strong">Drop any predictor that is more than 95% zeros.</p>
+              <p>Too few non-zero values to carry a usable signal.</p>
+              <p class="eg">Organ meat was removed.</p>
+            </div>
+            <div class="mini">
+              <h4>Densities, with calories</h4>
+              <p class="strong">Use nutrients per 1,000 kcal and keep calories as a control.</p>
+              <p>Eating more food raises almost every nutrient total, so densities remove that link. A coefficient then means &ldquo;richer in X at the same calories&rdquo;.</p>
             </div>
           </div>
-          <div class="column-card" id="column-card"></div>
+          <p class="sub-label">Rule-based decisions</p>
+          <div class="cards-3">
+            <div class="mini">
+              <h4>Part-whole</h4>
+              <p class="strong">If the parts' average pairwise correlation is above 0.6, keep the aggregate. Otherwise keep the parts.</p>
+              <p>Keeping both is perfectly collinear. Parts that move together carry one signal.</p>
+              <p class="eg">Vitamin A = carotenoids + retinol.</p>
+            </div>
+            <div class="mini">
+              <h4>Implicit part-whole</h4>
+              <p class="strong">Inspect anything with VIF above 10, case by case.</p>
+              <p>Related compounds from a shared source are redundant even when no aggregate column exists.</p>
+              <p class="eg">Marine omega-3s combined; sugar split into added and natural.</p>
+            </div>
+            <div class="mini">
+              <h4>Duplicates</h4>
+              <p class="strong">When the same quantity is recorded twice, drop one.</p>
+              <p>The two columns are almost perfectly correlated, so they carry identical signal.</p>
+              <p class="eg">Alcohol vs. alcoholic drinks; two legume columns.</p>
+            </div>
+            <div class="mini">
+              <h4>Overlapping measurements</h4>
+              <p class="strong">Keep both.</p>
+              <p>Their signal overlaps, but each adds something the other does not, and the model decides which packaging matters.</p>
+              <p class="eg">Lycopene vs. red vegetables.</p>
+            </div>
+            <div class="mini">
+              <h4>Energy identity</h4>
+              <p class="strong">Drop carbohydrates.</p>
+              <p>Calories split exactly across protein, carbohydrate, fat and alcohol, so one of them is redundant. Carbohydrate sub-types are already in the data.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">From 277 predictors to 83</p>
+            <span class="pill" id="wf-pill"></span>
+          </div>
+          <div class="funnel waterfall" id="waterfall" role="list"></div>
+        </article>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Final feature set</p>
+            <span class="pill">83 predictors</span>
+          </div>
+          <div class="seg-bar" role="img" aria-label="83 predictors: 46 nutrients, 27 food groups, 10 flavonoids">
+            <div class="seg s1" style="flex: 46"><strong>46</strong></div>
+            <div class="seg s2" style="flex: 27"><strong>27</strong></div>
+            <div class="seg s3" style="flex: 10"><strong>10</strong></div>
+          </div>
+          <div class="cards-3">
+            <div class="mini"><span class="dot s1"></span><h4>Nutrients</h4><p>46 nutrients from FNDDS, including the derived marine omega-3 and natural sugar.</p></div>
+            <div class="mini"><span class="dot s2"></span><h4>Food groups</h4><p>27 food groups from FPED, including legumes.</p></div>
+            <div class="mini"><span class="dot s3"></span><h4>Flavonoids</h4><p>10 plant compounds from the Flavonoid Database.</p></div>
+          </div>
         </article>
 
       </div>
     </section>
 
-    <!-- ============ TABS 2-4: placeholders ============ -->
+    <!-- ============ TAB 3: EDA ============ -->
     <section class="panel" id="panel-eda" role="tabpanel" aria-labelledby="tab-eda" hidden>
-      <div class="block placeholder"><h2>Data Engineering and EDA</h2><p>Coming soon.</p></div>
+      <div class="blocks">
+        <article class="block explorer">
+          <div class="block-head">
+            <p class="eyebrow">Explore the data</p>
+            <span class="pill">305 columns</span>
+          </div>
+          <p class="block-sub">Choose a category, then a column, to see its distribution across the <span id="people-count">3,286</span> people in the final cohort.</p>
+          <div class="controls">
+            <div class="field">
+              <label for="sel-group">Category</label>
+              <select id="sel-group"></select>
+            </div>
+            <div class="field">
+              <label for="sel-column">Column</label>
+              <select id="sel-column"></select>
+            </div>
+          </div>
+          <div class="column-card" id="column-card"></div>
+        </article>
+      </div>
     </section>
+
+    <!-- ============ TABS 4-5: placeholders ============ -->
     <section class="panel" id="panel-modeling" role="tabpanel" aria-labelledby="tab-modeling" hidden>
       <div class="block placeholder"><h2>Modeling</h2><p>Coming soon.</p></div>
     </section>
