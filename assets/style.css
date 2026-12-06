@@ -540,3 +540,16 @@ table.score-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .cap-row{display:flex;gap:18px;align-items:flex-start;margin-top:10px}
 .cap-row .formula-box{margin:0;flex:none;padding:10px 16px}
 .cap-row .fig-cap{margin:0;flex:1}
+
+/* narrow screens: charts keep a readable width and scroll sideways */
+.chart.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+@media (max-width: 560px) {
+  .jump { margin: -32px -16px 18px; padding: 10px 16px; }
+  .cap-row { flex-direction: column; }
+  .cap-row .formula-box { align-self: flex-start; }
+  .seg-toggle { flex-wrap: wrap; }
+}
+.block, .block > *, .chart, .stat-row, .cost-key { min-width: 0; max-width: 100%; }
+.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+#wald-table { overflow-x: auto; }

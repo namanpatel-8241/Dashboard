@@ -728,7 +728,11 @@
   function paintStatic(o) {
     var w = Math.round(o.el.clientWidth);
     if (!w || Math.abs(w - o.w) <= 8) return;
-    o.w = w; clear(o.el); o.draw(o.el, w);
+    o.w = w; clear(o.el);
+    var MINW = 620, dw = Math.max(w, MINW);
+    o.draw(o.el, dw);
+    var sv = o.el.querySelector('svg');
+    if (sv && dw > w) { sv.style.width = dw + 'px'; sv.style.maxWidth = 'none'; o.el.classList.add('scroll-x'); } else o.el.classList.remove('scroll-x');
   }
   function paintAll(tab) { statics.forEach(function (o) { if (!tab || o.tab === tab) paintStatic(o); }); }
   function lin(d0, d1, r0, r1) { return function (v) { return r0 + (v - d0) / (d1 - d0) * (r1 - r0); }; }
