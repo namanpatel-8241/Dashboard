@@ -6,7 +6,7 @@
   <title>Do Nutrients in FDA Labels Actually Help Us Make Healthy Decisions.</title>
   <meta name="description" content="Project dashboard: do the nutrients on FDA labels help us make healthy decisions?">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2545'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%230e7c86'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -141,7 +141,7 @@
 
         <article class="block cohort">
           <p class="eyebrow">Cohort</p>
-          <p class="cohort-year"><h3>2017&ndash;2018</h4></p>
+          <p class="cohort-year">2017&ndash;2018</p>
           <p class="cohort-line">This is the only NHANES cohort used in the project.</p>
           <p class="small-note">Post-COVID NHANES data is not compatible with this cohort.</p>
         </article>
@@ -171,7 +171,7 @@
         <article class="block">
           <div class="block-head">
             <p class="eyebrow">Columns</p>
-            <span class="pill">305 columns in analytic_cohort.csv</span>
+            <span class="pill">307 columns in analytic_cohort.csv</span>
           </div>
           <div class="groups" id="groups" role="list" aria-label="Column categories"></div>
         </article>
@@ -283,10 +283,13 @@
     <!-- ============ TAB 3: EDA ============ -->
     <section class="panel" id="panel-eda" role="tabpanel" aria-labelledby="tab-eda" hidden>
       <div class="blocks">
+
+        <h2 class="section-heading">Column Explorer</h2>
+
         <article class="block explorer">
           <div class="block-head">
             <p class="eyebrow">Explore the data</p>
-            <span class="pill">305 columns</span>
+            <span class="pill">307 columns</span>
           </div>
           <p class="block-sub">Choose a category, then a column, to see its distribution across the <span id="people-count">3,286</span> people in the final cohort.</p>
           <div class="controls">
@@ -301,6 +304,56 @@
           </div>
           <div class="column-card" id="column-card"></div>
         </article>
+
+        <h2 class="section-heading">WtHR by Continuous Controls</h2>
+
+        <article class="block plot-block" id="line-block">
+          <div class="block-head">
+            <p class="eyebrow">Average WtHR</p>
+            <span class="pill" id="line-pill"></span>
+          </div>
+          <p class="block-sub">Each point is the average WtHR of one group of similar people. Pick a control, and optionally split the lines by a second one.</p>
+          <div class="controls two">
+            <div class="field">
+              <label for="line-x">Control (x axis)</label>
+              <select id="line-x"></select>
+            </div>
+            <div class="field">
+              <label for="line-split">Split by</label>
+              <select id="line-split"></select>
+            </div>
+          </div>
+          <div class="legend" id="line-legend" aria-label="Legend"></div>
+          <div class="chart plot" id="line-chart"></div>
+          <p class="plot-note" id="line-note"></p>
+          <p class="plot-warn" id="line-warn" hidden></p>
+        </article>
+
+        <h2 class="section-heading">WtHR by Categorical Controls</h2>
+
+        <article class="block plot-block" id="box-block">
+          <div class="block-head">
+            <p class="eyebrow">WtHR distribution</p>
+            <span class="pill" id="box-pill"></span>
+          </div>
+          <p class="block-sub">Each box summarizes the WtHR of one group of people. Pick a control, and optionally split each group by a second one.</p>
+          <div class="controls two">
+            <div class="field">
+              <label for="box-x">Control (x axis)</label>
+              <select id="box-x"></select>
+            </div>
+            <div class="field">
+              <label for="box-split">Split by</label>
+              <select id="box-split"></select>
+            </div>
+          </div>
+          <div class="legend" id="box-legend" aria-label="Legend"></div>
+          <div class="chart plot" id="box-chart"></div>
+          <div class="box-key" id="box-key"></div>
+          <p class="plot-note" id="box-note"></p>
+          <p class="plot-warn" id="box-warn" hidden></p>
+        </article>
+
       </div>
     </section>
 
@@ -330,7 +383,7 @@
 
   <div class="tip" id="tip" role="presentation"></div>
 
-  <script src="assets/columns.js"></script>
-  <script src="assets/app.js"></script>
+  <script src="assets/columns.js?v=4"></script>
+  <script src="assets/app.js?v=4"></script>
 </body>
 </html>
