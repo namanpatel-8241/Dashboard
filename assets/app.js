@@ -1188,8 +1188,9 @@
         svg.appendChild(s('text', { 'class': 'ref-lab', x: W - m.r + 6, y: sy(r.v) + 4 }, r.name + ' ' + sgn(r.v)));
       });
       vlines.forEach(function (v) {
-        svg.appendChild(s('line', { 'class': 'dash-line', x1: sx(v.k), x2: sx(v.k), y1: m.t, y2: H - m.b, stroke: TEAL }));
-        svg.appendChild(s('text', { 'class': 'ann', x: sx(v.k) + 5, y: m.t + 12 + (v.dy || 0) }, v.label));
+        var pt = data.filter(function (d) { return d.k === v.k; })[0]; if (!pt) return;
+        svg.appendChild(s('circle', { cx: sx(v.k), cy: sy(pt.d), r: 7, fill: TEAL, stroke: '#fff', 'stroke-width': 2, 'class': 'dot-pt' }));
+        svg.appendChild(s('text', { 'class': 'ann', x: sx(v.k) + (v.dx || 0), y: sy(pt.d) - 14 + (v.dy || 0), 'text-anchor': 'middle' }, v.label));
       });
       svg.appendChild(s('path', { 'class': 'series-line', stroke: BLUE, d: data.map(function (d, i) { return (i ? 'L' : 'M') + sx(d.k).toFixed(1) + ' ' + sy(d.d).toFixed(1); }).join('') }));
       var bw = sx(2) - sx(1);
@@ -1222,7 +1223,7 @@
   }
   regStatic('modeling', $('#sz-chart'), function (el, W) {
     var st = szStats();
-    drawCurve(szData(), szRefs(), [{ k: st.sat.k, label: 'saturation k = ' + st.sat.k, dy: 0 }, { k: st.best.k, label: 'peak k = ' + st.best.k, dy: 16 }],
+    drawCurve(szData(), [], [{ k: st.sat.k, label: 'k = ' + st.sat.k, dx: -6 }, { k: st.best.k, label: 'k = ' + st.best.k, dx: 12 }],
       'WtHR: predictive gain by number of selected features', null)(el, W);
   });
 
