@@ -50,8 +50,7 @@ ul { padding: 0; list-style: none; }
   color: #fff;
   padding: 64px 0 58px;
   background:
-    radial-gradient(900px 340px at 92% -20%, rgba(229, 114, 0, .3), transparent 70%),
-    linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 70%);
+    var(--navy);
 }
 .masthead h1 {
   font-family: var(--serif);
@@ -142,8 +141,7 @@ main.wrap { padding-top: 32px; padding-bottom: 72px; }
 .block.goal {
   color: #fff; border: 0;
   background:
-    radial-gradient(520px 220px at 100% 0, rgba(229, 114, 0, .28), transparent 70%),
-    linear-gradient(135deg, var(--navy), var(--navy-2));
+    var(--navy);
 }
 .block.goal .eyebrow { color: #f7b27a; }
 .block.goal .eyebrow::before { background: #f19a4c; }
@@ -219,8 +217,7 @@ main.wrap { padding-top: 32px; padding-bottom: 72px; }
 .block.cohort {
   border: 0; color: #fff;
   background:
-    radial-gradient(420px 200px at 100% 0, rgba(229, 114, 0, .28), transparent 70%),
-    linear-gradient(135deg, var(--navy), var(--navy-2));
+    var(--navy);
 }
 .block.cohort .eyebrow { color: #f7b27a; }
 .block.cohort .eyebrow::before { background: #f19a4c; }
