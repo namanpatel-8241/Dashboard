@@ -437,7 +437,7 @@
   /* ---------- WtHR plots (EDA tab) ---------- */
   var PL = D.plots;
   var PALETTE = ['#0072B2', '#E69F00', '#009E73', '#D55E00', '#CC79A7', '#56B4E9'];
-  var SINGLE = '#0e7c86';
+  var SINGLE = '#E57200';
   var LINE_Y = { lo: 0.40, hi: 0.80, step: 0.05 };
   var BOX_Y = { lo: 0.30, hi: 1.05, step: 0.1 };
   var f2 = function (v) { return v.toFixed(2); };
@@ -803,7 +803,7 @@
   regStatic('engineering', $('#coh-chart'), drawCohesion);
 
   /* --- 83 x 83 Spearman heatmap (canvas) --- */
-  var GROUP_COL = { 'Nutrient': '#134074', 'Food group': '#0e7c86', 'Flavonoid': '#e0902f' };
+  var GROUP_COL = { 'Nutrient': '#232D4B', 'Food group': '#E57200', 'Flavonoid': '#56B4E9' };
   var GROUP_NAME = { 'Nutrient': 'Nutrients', 'Food group': 'Food groups', 'Flavonoid': 'Flavonoids' };
   function drawHeat(el, W) {
     var HM = X.heat, n = HM.names.length, ml = 112, mt = 112, mr = 90;
@@ -1037,13 +1037,13 @@
     svg.appendChild(s('path', { 'class': 'series-line', stroke: BLUE, d: E.map(function (d, i) { return (i ? 'L' : 'M') + sx(d.k).toFixed(1) + ' ' + sy(d.v).toFixed(1); }).join('') }));
     E.forEach(function (d) {
       var pick = d.k === 3;
-      var c = s('circle', { 'class': 'dot-pt', cx: sx(d.k), cy: sy(d.v), r: pick ? 9 : 5.5, fill: pick ? '#0e7c86' : BLUE });
+      var c = s('circle', { 'class': 'dot-pt', cx: sx(d.k), cy: sy(d.v), r: pick ? 9 : 5.5, fill: pick ? '#E57200' : BLUE });
       c.style.cursor = 'pointer';
       tipOn(c, 'k = ' + d.k, [d.v.toFixed(1) + '% of total variation remains within clusters'].concat(pick ? ['Chosen: three readable diet patterns'] : []));
       svg.appendChild(c);
     });
     var k3 = E[2];
-    svg.appendChild(s('text', { 'class': 'dash-label', x: sx(3) + 14, y: sy(k3.v) - 12, fill: '#0a5f68', style: 'fill:#0a5f68' }, 'k = 3 (chosen)'));
+    svg.appendChild(s('text', { 'class': 'dash-label', x: sx(3) + 14, y: sy(k3.v) - 12, fill: '#b85a00', style: 'fill:#b85a00' }, 'k = 3 (chosen)'));
     el.appendChild(svg);
   }
   regStatic('eda', $('#elbow-chart'), drawElbow);
@@ -1152,7 +1152,7 @@
   var U = window.NHANES_UNCOND;
   function repaint(el) { statics.forEach(function (o) { if (o.el === el) { o.w = 0; paintStatic(o); } }); }
   function sgn(v, n) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(n == null ? 3 : n); }
-  var TEAL = '#0e7c86', AMBER = '#d99a1f', WORSE = '#d55e00';
+  var TEAL = '#E57200', AMBER = '#9aa5b5', WORSE = '#7a1f2b';
   function niceName(f) { return U.names[f] || plain(f) || f; }
   function segToggle(box, items, current, onPick) {
     items.forEach(function (it) {
@@ -1272,9 +1272,9 @@
     }
     var L = F.label, Hh = F.heur, S = F.sel, K = F.knee;
     [Hh, S].forEach(function (q) { svg.appendChild(s('line', { x1: sx(q.cost), x2: sx(q.cost), y1: sy(q.lo), y2: sy(q.hi), stroke: BLUE, 'stroke-opacity': .45, 'stroke-width': 2.5 })); });
-    marker('FDA label', sx(L.cost), sy(0), 'diamond', '#b45309', ['Cost ' + L.cost, 'The reference (gain 0)'], 'FDA label', 0, 26, 'middle');
-    marker('All Accessibility', sx(Hh.cost), sy(Hh.d), 'square', '#009E73', ['Cost ' + Hh.cost, 'Gain ' + sgn(Hh.d, 4), '95% CI ' + sgn(Hh.lo, 4) + ' to ' + sgn(Hh.hi, 4)], 'All Accessibility', -12, -12, 'end');
-    marker('All Informativity (γ = 0)', sx(S.cost), sy(S.d), 'circle', '#134074', ['Cost ' + S.cost, 'Gain ' + sgn(S.d, 4), '95% CI ' + sgn(S.lo, 4) + ' to ' + sgn(S.hi, 4), 'Best prediction, most complex'], 'All Informativity', -12, 22, 'end');
+    marker('FDA label', sx(L.cost), sy(0), 'diamond', '#7a8696', ['Cost ' + L.cost, 'The reference (gain 0)'], 'FDA label', 0, 26, 'middle');
+    marker('All Accessibility', sx(Hh.cost), sy(Hh.d), 'square', '#56B4E9', ['Cost ' + Hh.cost, 'Gain ' + sgn(Hh.d, 4), '95% CI ' + sgn(Hh.lo, 4) + ' to ' + sgn(Hh.hi, 4)], 'All Accessibility', -12, -12, 'end');
+    marker('All Informativity (γ = 0)', sx(S.cost), sy(S.d), 'circle', '#232D4B', ['Cost ' + S.cost, 'Gain ' + sgn(S.d, 4), '95% CI ' + sgn(S.lo, 4) + ' to ' + sgn(S.hi, 4), 'Best prediction, most complex'], 'All Informativity', -12, 22, 'end');
     var kl = ['Cost ' + K.cost, 'Gain ' + sgn(K.d, 4) + ' (nested CV: ' + sgn(K.nested, 4) + ')', '95% CI ' + sgn(K.lo, 4) + ' to ' + sgn(K.hi, 4)], sw = swapText(K.g); if (sw) kl.push(sw);
     marker('Accessibility-Informativity Compromise (γ = ' + K.g.toFixed(2) + ')', sx(K.cost), sy(K.d), 'big', TEAL, kl, 'Accessibility-Informativity Compromise', 18, -24, 'end');
     el.appendChild(svg);
@@ -1384,7 +1384,7 @@
 
   /* ---------- Conditional Analysis tab (data from assets/cond_data.js) ---------- */
   var Cd = window.NHANES_COND;
-  var LAB_COL = { Label: '#b45309', Heuristic: '#009E73', Selected: '#134074', Knee: '#0e7c86' };
+  var LAB_COL = { Label: '#7a8696', Heuristic: '#56B4E9', Selected: '#232D4B', Knee: '#E57200' };
   var LAB_NAME = { Label: 'FDA label', Heuristic: 'All Accessibility', Selected: 'All Informativity', Knee: 'Accessibility-Informativity Compromise' };
   var GREY = '#8b97a8';
   function legendInto(box, items, hollow) {
