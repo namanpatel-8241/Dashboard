@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Do Nutrients in FDA Labels Actually Help Us Make Healthy Decisions.</title>
-  <meta name="description" content="Project dashboard: do the nutrients on FDA labels help us make healthy decisions?">
+  <title>Resizing the Nutrition Label: Balancing Health Information and Accessibility</title>
+  <meta name="description" content="Project dashboard: balancing the health information and accessibility of the nutrition label.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2545'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%230e7c86'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=12">
+  <link rel="stylesheet" href="assets/style.css?v=14">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -14,10 +14,14 @@
   <!-- Title band -->
   <header class="masthead">
     <div class="wrap">
-      <h1>Do Nutrients in FDA Labels Actually Help Us Make Healthy Decisions.</h1>
+      <h1>Resizing the Nutrition Label: Balancing Health Information and Accessibility</h1>
       <a class="repo-link" href="https://github.com/ajkrays/ModelingFP" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
         Project Repo
+      </a>
+      <a class="repo-link" href="https://github.com/namanpatel-8241/Dashboard/" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        Dashboard repo
       </a>
     </div>
   </header>
@@ -51,8 +55,17 @@
         </article>
 
         <article class="block question">
-          <p class="eyebrow">Research question</p>
-          <p class="statement">How well does a food label predict health? We represent each person's diet through a proposed label and use it to predict a health outcome. A label that predicts the outcome better than another is informatively dominant.</p>
+          <p class="eyebrow">Research questions</p>
+          <ol class="questions">
+            <li>Are 13 features the right number?</li>
+            <li>What is the trade-off between informativity and accessibility?</li>
+            <li>What populations does the label benefit the most?</li>
+          </ol>
+        </article>
+
+        <article class="block question premise">
+          <p class="eyebrow">Conceptual premise</p>
+          <p class="statement">We represent each person's diet through a proposed label and use it to predict a health outcome. A label that predicts the outcome better than another is informatively dominant (though we must also consider whether it is accessible).</p>
         </article>
 
         <article class="block">
@@ -471,6 +484,18 @@
           <p class="fig-cap">Each cell is how far a cluster's average intake sits from the overall average, in standard deviations (red above, blue below). Plant-forward is high in dark greens, fruit, nuts, whole grains, fiber and potassium. SAD-forward is high in added sugars and refined grains and low in plant foods. Animal-forward is high in B12, vitamin D, protein, milk, eggs and meat; it is red meat and dairy driven rather than all animal foods, since yogurt, poultry and seafood stay near average.</p>
         </article>
 
+        <h2 class="section-heading" data-jump="Outcome signal">Diet Associations by Outcome</h2>
+
+        <article class="block">
+          <div class="block-head">
+            <p class="eyebrow">Diet associations are stronger and broader for WtHR</p>
+            <span class="pill">83 diet features</span>
+          </div>
+          <div class="legend" id="as-legend"></div>
+          <div class="chart" id="as-chart"></div>
+          <p class="fig-cap">Each feature's association with an outcome is its Spearman correlation after adjusting for age, sex and energy intake. The plot counts how many of the 83 diet features fall at each strength. WtHR has many features with moderate associations, with 41 above 0.05, while HbA1c has almost all of its features near zero, with only 4 above 0.05. This is descriptive only and did not guide modeling; the formal signal check comes in the Unconditional Analysis tab.</p>
+        </article>
+
       </div>
     </section>
 
@@ -737,10 +762,10 @@
 
   <div class="tip" id="tip" role="presentation"></div>
 
-  <script src="assets/columns.js?v=12"></script>
-  <script src="assets/eda_extra.js?v=12"></script>
-  <script src="assets/uncond_data.js?v=12"></script>
-  <script src="assets/cond_data.js?v=12"></script>
-  <script src="assets/app.js?v=12"></script>
+  <script src="assets/columns.js?v=14"></script>
+  <script src="assets/eda_extra.js?v=14"></script>
+  <script src="assets/uncond_data.js?v=14"></script>
+  <script src="assets/cond_data.js?v=14"></script>
+  <script src="assets/app.js?v=14"></script>
 </body>
 </html>
