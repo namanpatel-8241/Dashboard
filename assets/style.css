@@ -553,3 +553,7 @@ table.score-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } }
 #wald-table { overflow-x: auto; }
+
+.questions{margin:0;padding-left:1.3em;font-size:1.1rem;line-height:1.7;color:#123238}
+.questions li::marker{color:var(--accent);font-weight:700}
+.block.premise{background:#fff;border-color:var(--line);box-shadow:var(--shadow, none)}

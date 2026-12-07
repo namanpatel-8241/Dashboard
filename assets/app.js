@@ -1118,6 +1118,35 @@
   }
   regStatic('eda', $('#cent-chart'), drawCentroids);
 
+  /* --- diet associations by outcome --- */
+  (function () {
+    var AS = X.assoc, GREYL = '#8b97a8', ORG = '#E69F00';
+    legendInto($('#as-legend'), [[GREYL, 'HbA1c'], [ORG, 'WtHR']]);
+    regStatic('eda', $('#as-chart'), function (el, W) {
+      var m = { l: 62, r: 20, t: 18, b: 54 }, H = 340, nb = AS.whtr.length;
+      var mx = Math.max.apply(null, AS.whtr.concat(AS.hba1c));
+      var svg = svgRoot(W, H, 'Distribution of adjusted correlations of diet features with HbA1c and WtHR'), A = newAxes(svg);
+      var sx = lin(0, 0.13, m.l, W - m.r), sy = lin(0, 16, H - m.b, m.t);
+      A.y(sy, range(0, 16, 4), m.l, W - m.r);
+      A.x(sx, range(0, 0.12, 0.02), m.t, H - m.b, function (v) { return v.toFixed(2); });
+      A.xTitle((m.l + W - m.r) / 2, H - 8, '|Spearman rho|, adjusted for age, sex and energy');
+      A.yTitle(16, (m.t + H - m.b) / 2, 'Number of diet features');
+      function step(counts, col) {
+        var d = 'M' + sx(AS.bins[0]).toFixed(1) + ' ' + sy(0).toFixed(1);
+        counts.forEach(function (c, i) { d += 'L' + sx(AS.bins[i]).toFixed(1) + ' ' + sy(c).toFixed(1) + 'L' + sx(AS.bins[i + 1]).toFixed(1) + ' ' + sy(c).toFixed(1); });
+        d += 'L' + sx(AS.bins[nb]).toFixed(1) + ' ' + sy(0).toFixed(1);
+        svg.appendChild(s('path', { d: d, fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
+      }
+      step(AS.hba1c, GREYL); step(AS.whtr, ORG);
+      for (var i = 0; i < nb; i++) {
+        var r = s('rect', { 'class': 'hit', x: sx(AS.bins[i]), y: m.t, width: sx(AS.bins[i + 1]) - sx(AS.bins[i]), height: H - m.t - m.b });
+        tipOn(r, AS.bins[i].toFixed(3) + ' to ' + AS.bins[i + 1].toFixed(3), ['WtHR: ' + AS.whtr[i] + ' features', 'HbA1c: ' + AS.hba1c[i] + ' features']);
+        svg.appendChild(r);
+      }
+      el.appendChild(svg);
+    });
+  })();
+
 
   /* ---------- Unconditional Analysis tab (data from assets/uncond_data.js) ---------- */
   var U = window.NHANES_UNCOND;
@@ -1247,7 +1276,7 @@
     marker('All Accessibility', sx(Hh.cost), sy(Hh.d), 'square', '#009E73', ['Cost ' + Hh.cost, 'Gain ' + sgn(Hh.d, 4), '95% CI ' + sgn(Hh.lo, 4) + ' to ' + sgn(Hh.hi, 4)], 'All Accessibility', -12, -12, 'end');
     marker('All Informativity (γ = 0)', sx(S.cost), sy(S.d), 'circle', '#134074', ['Cost ' + S.cost, 'Gain ' + sgn(S.d, 4), '95% CI ' + sgn(S.lo, 4) + ' to ' + sgn(S.hi, 4), 'Best prediction, most complex'], 'All Informativity', -12, 22, 'end');
     var kl = ['Cost ' + K.cost, 'Gain ' + sgn(K.d, 4) + ' (nested CV: ' + sgn(K.nested, 4) + ')', '95% CI ' + sgn(K.lo, 4) + ' to ' + sgn(K.hi, 4)], sw = swapText(K.g); if (sw) kl.push(sw);
-    marker('Accessibility-Informativity Compromise (γ = ' + K.g.toFixed(2) + ')', sx(K.cost), sy(K.d), 'big', TEAL, kl, 'Accessibility-Informativity Compromise', 6, -18, 'end');
+    marker('Accessibility-Informativity Compromise (γ = ' + K.g.toFixed(2) + ')', sx(K.cost), sy(K.d), 'big', TEAL, kl, 'Accessibility-Informativity Compromise', 18, -24, 'end');
     el.appendChild(svg);
   });
 
