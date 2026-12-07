@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Resizing the Nutrition Label: Balancing Health Information and Accessibility</title>
   <meta name="description" content="Project dashboard: balancing the health information and accessibility of the nutrition label.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2545'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%230e7c86'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23232D4B'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%23E57200'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css?v=16">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -277,7 +277,7 @@
             <span class="pill">16 groups</span>
           </div>
           <div class="legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#0e7c86"></span>Collapsed into one aggregate column</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#E57200"></span>Collapsed into one aggregate column</span>
             <span class="legend-item"><span class="legend-swatch" style="background:#b7c6d8"></span>Parts kept as separate columns</span>
           </div>
           <div class="chart" id="coh-chart"></div>
@@ -628,7 +628,7 @@
             <div><p class="plot-note sub-title">Gain over the baseline (B0)</p><div class="chart" id="fo-b0"></div></div>
             <div><p class="plot-note sub-title">Gain over the FDA label</p><div class="chart" id="fo-label"></div></div>
           </div>
-          <p class="fig-cap">Teal means the interval excludes zero (a reliable gain), amber means it does not, and a model below zero is reliably worse. Because every model is scored on the same people, each interval is a paired difference, so overlapping intervals do not mean two models are equal. Against the FDA label, All Informativity gains 0.027 and the Compromise gains 0.019, while All Accessibility is indistinguishable from it.</p>
+          <p class="fig-cap">Orange means the interval excludes zero (a reliable gain), grey means it does not, and a model below zero is reliably worse. Because every model is scored on the same people, each interval is a paired difference, so overlapping intervals do not mean two models are equal. Against the FDA label, All Informativity gains 0.027 and the Compromise gains 0.019, while All Accessibility is indistinguishable from it.</p>
         </article>
 
         <article class="block">
@@ -703,7 +703,7 @@
             <span class="pill">Threshold 0.0042</span>
           </div>
           <div class="table-wrap" id="wald-table"></div>
-          <p class="fig-cap">None of the four pre-specified groupings passes the corrected threshold, so the data are consistent with the gain being roughly uniform across groups. A few cells are suggestive (amber): sex for the label vs baseline, race for label vs baseline and All Informativity vs label, and education, which was only added because it stood out. Education for the Compromise is the smallest p in the table, but it was not a pre-planned test.</p>
+          <p class="fig-cap">None of the four pre-specified groupings passes the corrected threshold, so the data are consistent with the gain being roughly uniform across groups. A few cells are suggestive (highlighted): sex for the label vs baseline, race for label vs baseline and All Informativity vs label, and education, which was only added because it stood out. Education for the Compromise is the smallest p in the table, but it was not a pre-planned test.</p>
         </article>
 
         <h2 class="section-heading" data-jump="Differences">Where the Differences Come From</h2>
@@ -762,10 +762,10 @@
 
   <div class="tip" id="tip" role="presentation"></div>
 
-  <script src="assets/columns.js?v=14"></script>
-  <script src="assets/eda_extra.js?v=14"></script>
-  <script src="assets/uncond_data.js?v=14"></script>
-  <script src="assets/cond_data.js?v=14"></script>
-  <script src="assets/app.js?v=14"></script>
+  <script src="assets/columns.js?v=16"></script>
+  <script src="assets/eda_extra.js?v=16"></script>
+  <script src="assets/uncond_data.js?v=16"></script>
+  <script src="assets/cond_data.js?v=16"></script>
+  <script src="assets/app.js?v=16"></script>
 </body>
 </html>
